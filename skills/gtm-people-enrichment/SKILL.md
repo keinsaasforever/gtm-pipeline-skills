@@ -1,6 +1,6 @@
 ---
 name: gtm-pipeline:people-enrichment
-description: Enrich contacts with work email, phone number, and/or LinkedIn URL. Use when you have a contact list that needs enrichment before outreach. Email waterfall (Kitt → PhantomBuster Email Finder → FullEnrich → Pipe0, with Kitt verifying every other provider's find), phone (FullEnrich → Pipe0 → BetterContact). Enforces demo mode (email only, no phone). Also triggers on "enrich contacts", "find emails for", "get phone numbers for".
+description: Enrich contacts with work email, phone number, and/or LinkedIn URL. Use when you have a contact list that needs enrichment before outreach. Email waterfall (Kitt → FullEnrich → Pipe0 → BetterContact, with Kitt verifying every other provider's find), phone (Pipe0 → FullEnrich → BetterContact). Enforces demo mode (email only, no phone). Also triggers on "enrich contacts", "find emails for", "get phone numbers for".
 ---
 
 # People Enrichment
@@ -43,12 +43,11 @@ When invoked from the demo flow: **email only, skip all phone providers entirely
 | Priority | Provider | Hit Rate | Cost | Speed | Notes |
 |----------|----------|----------|------|-------|-------|
 | **1st** | **Kitt** (trykitt.ai) | 24/30 in the keinsaas head-to-head | USD 0.005 per address found, misses free | seconds (realtime, 15 in parallel) | **First in every chain, and the verifier gate on every other provider's find.** Name + company domain, nothing else. Its own finds come back verified. Engine: `_shared/kitt.py`, key `KITT_API_KEY`. See **Provider K**. |
-| 2nd | **PhantomBuster Email Finder** | account-dependent | ~1 cr/email found | ~3–6 min/batch (async container) | **Run first if available.** PB's built-in email waterfall (BetterContact et al.). Needs a Google Sheet to stage input + `PHANTOMBUSTER_API_KEY`. **If N/A, skip — fall through to FullEnrich.** See Provider 0. |
-| 3rd | **FullEnrich v2** | 80% (SA), 83% (DACH) | 0.8 cr/contact | instant | Strong direct-API fallback; email-first among the JSON providers |
-| 4th | **Pipe0 waterfall** | 60% (SA), 83% (DACH) | 1.0–3.5 cr/contact | ~3 min/20 contacts | Solid backup |
-| 5th | **BetterContact** (email-only) | ~60% test / **14% production SA** | 0.35 cr/contact | 30–90 min | Not recommended — slow, unreliable production |
+| 2nd | **FullEnrich v2** | 80% (SA), 83% (DACH) | 0.8 cr/contact | instant | Strong direct-API fallback; email-first among the JSON providers |
+| 3rd | **Pipe0 work-email waterfall** | 60% (SA), 83% (DACH) | its reported `credits.spent` | ~3 min/20 contacts | Solid backup. See Provider 2 |
+| 4th | **BetterContact** (email-only) | ~60% test / **14% production SA** | 0.35 cr/contact | 30–90 min | Last: the slowest, and its email costs the most |
 
-**Recommended flow (email waterfall):** **Kitt (Provider K) → PB Email Finder (Provider 0, if available) → FE Enrich (v2) → Pipe0 waterfall → BC (last resort)**, with **every non-Kitt address checked by Kitt** before it is kept (Provider K → The verifier gate). **A demo stops after the second provider** and ships only `valid` addresses — see gtm-demo Step 5. PB runs first because it wraps a multi-provider waterfall in one call; when PB is **N/A** (no `PHANTOMBUSTER_API_KEY`, no staging sheet, or no Google OAuth: the engine exits 3) simply **skip it** and start at FE. FE is **email-first** among the direct-API providers; BC drops to last for email because its async email hit rate is low (~14% production SA). **Max 2 attempts per source**, then fall through. The order follows the email priority table above (for email, BC ranks below Pipe0, unlike the finder cadence in conventions). Every provider's output, PB included, must pass the **Domain-Identity Cross-Check** below before it ships.
+**Recommended flow (email waterfall), the Sales Agent's order:** **Kitt (Provider K) → FE Enrich (v2) → Pipe0 work-email waterfall → BC (last)**, with **every non-Kitt address checked by Kitt** before it is kept (Provider K → The verifier gate). **A demo stops after the second provider** (FullEnrich) and ships only `valid` addresses — see gtm-demo Step 5. FE is **email-first** among the direct-API providers; BC is last because it is the slowest and its email costs the most (and its async email hit rate is low, ~14% production SA). **Max 2 attempts per source**, then fall through. For email, BC ranks below Pipe0, unlike the finder cadence in conventions. Every provider's output must pass the **Domain-Identity Cross-Check** below before it ships. The PhantomBuster Email Finder (Provider 0) is out of the chain: the Sales Agent replaced it with BetterContact on 2026-10-13.
 
 ### Domain-Identity Cross-Check (critical)
 
@@ -79,9 +78,11 @@ address ships.
 
 | Priority | Provider | Hit Rate | Cost | Speed | Notes |
 |----------|----------|----------|------|-------|-------|
-| 1st | **FullEnrich v2** | ~60% DACH | ~0.8 cr/contact | instant | Good DACH coverage. Prefer `most_probable_phone.number` over `phones[0]` (phones[0] can be landline, most_probable is mobile) |
-| 2nd | **Pipe0 phone waterfall** | **~92% DACH (n=74)** · 0% SA | 2–7 cr/contact | ~30s/batch | Response field: `mobile` (not `phone`). Works reliably as FE fallback — on 7 FE contacts missing phones, recovered 5 (71%). Also strong as primary when contacts come from Pipe0 search (68/74 = 92%) |
-| 3rd | **BetterContact** | 13–74% (~22% SA, ~53% DACH) | ~1–2 cr/contact | **5–10+ min** for small batches | Unreliable speed — took 10+ min for 2 contacts in DACH test. Retest before production |
+| 1st | **Pipe0 mobile waterfall** | **~92% DACH (n=74)** · 0% SA | 2–7 cr/contact | ~30s/batch | Needs the LinkedIn URL: a contact without one starts at FullEnrich. Response field: `mobile` (not `phone`). See Provider 5 |
+| 2nd | **FullEnrich v2** | ~60% DACH | ~0.8 cr/contact | instant | Pipe0's misses. Prefer `most_probable_phone.number` over `phones[0]` (phones[0] can be landline, most_probable is mobile) |
+| 3rd | **BetterContact** | 13–74% (~22% SA, ~53% DACH) | ~1–2 cr/contact | **5–10+ min** for small batches | Last, for what Pipe0 and FE missed: the slowest, and its mobile costs the most |
+
+The Sales Agent's order since 2026-11-27 (Pipe0 first, on a benchmark).
 
 ### LinkedIn URL (when missing)
 
@@ -207,15 +208,15 @@ client 0.5 credits and checks bill nothing — a demo's whole Kitt spend is cent
 
 ---
 
-## Provider 0: PhantomBuster Email Finder (Email — Priority 1)
+## Provider 0: PhantomBuster Email Finder (outside the waterfall)
 
-The **first** email provider in the waterfall when it's available. Uses the PhantomBuster "Email Finder" phantom (`emailChooser: "phantombuster"`), which resolves a professional email from **first name + last name + company domain** via PB's own multi-provider email waterfall (BetterContact et al.). It is a **data** phantom — **no LinkedIn session cookie needed** (unlike Connect/Message agents).
+**Not in the email chain any more** (the Sales Agent replaced it with BetterContact, 2026-10-13); run it only when asked to. Uses the PhantomBuster "Email Finder" phantom (`emailChooser: "phantombuster"`), which resolves a professional email from **first name + last name + company domain** via PB's own multi-provider email waterfall (BetterContact et al.). It is a **data** phantom — **no LinkedIn session cookie needed** (unlike Connect/Message agents).
 
-**Key difference from the other providers:** input is read from a **Google Sheet**, not a JSON POST body. The engine **creates a fresh blank sheet for each run** (so rows from different projects/runs never mix), link-shares it read-only so PhantomBuster can read it, stages the contacts, runs the phantom, then **trashes the sheet** (recoverable) on success. You don't manage any sheet yourself.
+**Key difference from the other providers:** input is read from a **Google Sheet**, not a JSON POST body. The engine **creates a fresh blank sheet for each run** (so rows from different projects/runs never mix), link-shares it read-only so PhantomBuster can read it, stages the contacts, runs the phantom, then **deletes the sheet** on success (gspread's `del_spreadsheet`: permanent, it skips the Drive trash). You don't manage any sheet yourself.
 
 ### Prerequisites (all three, else it's N/A → skip)
 - `PHANTOMBUSTER_API_KEY` in the env
-- Google OAuth available to `gspread` — `GOOGLE_CLIENT_SECRET_FILE` (+ optional `GOOGLE_AUTHORIZED_USER_FILE`). The engine creates/shares/trashes its own sheet, so **no pre-existing sheet ID is needed.**
+- Google OAuth available to `gspread` — `GOOGLE_CLIENT_SECRET_FILE` (+ optional `GOOGLE_AUTHORIZED_USER_FILE`). The engine creates/shares/deletes its own sheet, so **no pre-existing sheet ID is needed.**
 - Agent ID resolved via `PB_AGENT_EMAIL` (env / `_shared/local.md`), or by phantom name "Email Finder" through the PB API/MCP. See `_shared/phantombuster.md`.
 
 **If any prerequisite is missing the engine exits `3` — a clean "not available" signal. Treat exit 3 as "skip PB, start the waterfall at FullEnrich."** Do not treat it as an error.
@@ -237,7 +238,7 @@ rc=$?   # rc==3 → PB N/A, skip to FullEnrich on the SAME input CSV
 Then run the FullEnrich pass (Provider 1) on the rows that still have **no email** — the engine leaves those blank and preserves every original column, so `contacts_pb_email.csv` becomes the input to FE.
 
 ### Behaviour
-- **Fresh sheet per run.** A new blank spreadsheet `gtm-pb-email-staging {slug} {date}` is created, link-shared read-only (so PB can read it), used, then trashed on success (kept on failure or with `--keep-staging`; `--no-share` if your PB reads Drive via a Google connection instead).
+- **Fresh sheet per run.** A new blank spreadsheet `gtm-pb-email-staging {slug} {date}` is created, link-shared read-only (so PB can read it), used, then deleted on success (kept on failure or with `--keep-staging`; `--no-share` if your PB reads Drive via a Google connection instead).
 - Column names default to the GTM people schema (`first_name`, `last_name`, `company_name`, `company_domain`, `email`, `email_status`, `email_source`) — all overridable via flags.
 - Only rows with **first + last + domain** and **no email yet** are sent to PB; the rest fall through untouched. (Before 2026-09-18 it staged rows that already had an email too, and PB bills per email found, so those were paid for twice and then discarded by the write-back.)
 - Batches of 50. Per batch: stage → launch → wait 180s → poll (10s, 600s cap) → fetch `resultObject` (console-log regex fallback).
@@ -249,7 +250,7 @@ Then run the FullEnrich pass (Provider 1) on the rows that still have **no email
 ### Notes
 - Agent ID is account-specific; the engine's built-in default is the keinsaas account's — **resolve your own** via `PB_AGENT_EMAIL`.
 - Because PB is async (~3–6 min/batch), on a large batch it is slower wall-clock than FE but wraps several providers in one call. For a ~10-contact demo it's one batch.
-- The fresh staging sheet briefly holds lead names + domains on an "anyone-with-link: reader" link while PB reads it; it's trashed right after. If that transient exposure isn't acceptable, connect your Google account inside PhantomBuster and pass `--no-share`.
+- The fresh staging sheet briefly holds lead names + domains on an "anyone-with-link: reader" link while PB reads it; it's deleted right after. If that transient exposure isn't acceptable, connect your Google account inside PhantomBuster and pass `--no-share`.
 - Legacy: pass `--staging-spreadsheet-id <id>` to reuse one sheet's `pb_email_staging` tab instead of creating fresh (not recommended — risks cross-project row mixing).
 
 ---
@@ -336,20 +337,24 @@ https://docs.fullenrich.com
 
 ## Provider 2: Pipe0 Email Waterfall
 
-**Pipe ID:** `people:workemail:profileurl:waterfall@1`
+**Pipe ID:** `person:workemail:waterfall@1` (the Sales Agent's pipe: name + company domain, no LinkedIn URL needed)
 **Auth:** `Authorization: Bearer $PIPE0_API_KEY`
 **Use curl** — Python requests blocked by Cloudflare.
 
 ### Submit
 ```json
 {
-  "config": {"environment": "production"},
-  "pipes": [{"pipe_id": "people:workemail:profileurl:waterfall@1"}],
+  "config": {"environment": "production", "widgets": {"enabled": true}},
+  "pipes": [{"pipe_id": "person:workemail:waterfall@1", "config": {
+    "providers": [{"provider": "icypeas"}, {"provider": "findymail"}, {"provider": "hunter"}, {"provider": "amplemarket"}],
+    "output_fields": {"email_validation_status": {"enabled": true}}}}],
   "input": [
-    {"id": "1", "profile_url": "https://linkedin.com/in/janedoe"}
+    {"id": "1", "name": "Jane Doe", "company_domain": "example.com"}
   ]
 }
 ```
+`config.providers` is an **ordered allow-list**: pinned to keep LeadMagic and Prospeo out. A name Pipe0 doesn't take
+for the pipe returns 422 with the names it does take. Widgets make each field name the provider that found it.
 
 ### Key Notes
 - **Submit response key is `id`** (not `task_id`) — use this value for polling: `GET /pipes/check/{id}`
@@ -382,14 +387,8 @@ df['email'] = df['email'].apply(
 # Also manually flag emails where domain doesn't match current company
 ```
 
-### Waterfall Providers & Cost
-| Provider | Cost |
-|----------|------|
-| HunterMail | 1.00 cr |
-| LeadMagic | 2.00 cr |
-| FindyMail | 2.00 cr |
-| Crustdata | 3.50 cr |
-Stops at first hit. Total: 1.00–3.50 cr/contact.
+### Cost
+Stops at the first hit. Read the credits each run spent from its `credits.spent`.
 
 ---
 
@@ -478,17 +477,27 @@ https://doc.bettercontact.rocks
 
 ## Provider 5: Pipe0 Phone Pipes
 
-**Pipe IDs:**
-- `people:phone:profile:waterfall@1` — input: `profile_url` (LinkedIn URL)
-- `people:phone:workemail:waterfall@1` — input: `work_email`
+**Pipe ID:** `person:mobile:profileurl:waterfall@1` — input: `profile_url` (LinkedIn URL). First in the phone chain.
+
+```json
+{
+  "config": {"environment": "production", "widgets": {"enabled": true}},
+  "pipes": [{"pipe_id": "person:mobile:profileurl:waterfall@1", "config": {
+    "providers": [{"provider": "wiza"}, {"provider": "surfe"}, {"provider": "crustdata"}]}}],
+  "input": [{"id": "1", "profile_url": "https://www.linkedin.com/in/janedoe"}]
+}
+```
+The providers are Pipe0's default config, pinned so a change of that default changes nothing (no LeadMagic: bad
+numbers; no Prospeo). The number is in `fields.mobile.value`; `fields.mobile.widgets.waterfall.successful_provider`
+names who found it.
 
 ### Cost
-2.00–7.00 credits/operation
+2.00–7.00 credits/operation (Wiza 3, Crustdata 5, Surfe 7 Pipe0 credits per phone)
 
 ### Known Coverage
 - **DACH:** **~92% hit rate (n=74)**, April 2026 DACH e-commerce SME run — response field is `mobile`, not `phone`
 - **SA:** 0% hit rate observed — skip for SA audiences
-- Solid as both **primary** (when contacts come from Pipe0 search → no FE phone available) and **FE-fallback** (71% recovery on FE contacts missing phones, n=7). Use FE first if the contact already went through FE search/enrich (you've paid for it); use Pipe0 waterfall on the remainder.
+- A contact without a LinkedIn URL can't be asked: it starts at FullEnrich.
 
 ---
 
@@ -522,7 +531,7 @@ Timeout too short. Phone: 900s min. Email: 3600s min.
 Wrong path. Correct: `https://app.fullenrich.com/api/v2/contact/enrich/bulk/{enrichment_id}`
 
 ### FullEnrich: Phone field empty
-Prefer `contact_info.most_probable_phone.number` (typically mobile) over `phones[0].number` (can be landline). If `most_probable_phone` is absent, fall back to `phones[0]`. If both empty, fall back to Pipe0 `people:phone:profile:waterfall@1` on the LinkedIn URL.
+Prefer `contact_info.most_probable_phone.number` (typically mobile) over `phones[0].number` (can be landline). If `most_probable_phone` is absent, fall back to `phones[0]`. If both empty, BetterContact is the last try.
 
 ---
 

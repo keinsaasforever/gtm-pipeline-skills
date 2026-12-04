@@ -277,9 +277,9 @@ Run **people-enrichment** on the filtered contacts. **Demo mode: email only, no 
 
 1. **Kitt** — every contact (`_shared/kitt.py`, needs `KITT_API_KEY`). Full name + company domain,
    USD 0.005 per address found, misses free. Its own finds come back verified.
-2. **One other provider, for Kitt's misses only** — PhantomBuster Email Finder if available
-   (people-enrichment **Provider 0**; exit 3 = N/A or a failed phantom run, skip it), else FullEnrich v2. **Stop there.**
-   Walking an address through Pipe0 and BC is a pipeline thing; a demo does not buy the fourth try.
+2. **One other provider, for Kitt's misses only** — FullEnrich v2 (`references/fe_enrich.py`), second in the
+   people-enrichment email chain. **Stop there.**
+   Walking an address through Pipe0 and BC is a pipeline thing; a demo does not buy the third or fourth try.
 3. **The Kitt gate** — every address from step 2 goes back through `kitt.py`, which keeps `valid`
    and `valid-risky`. Risky is Kitt's catch-all verdict: the server accepts every address, so the
    mailbox can't be confirmed, and most DACH corporates run one (Paul, 2026-09-24: ship them).
@@ -328,7 +328,7 @@ python3 ~/.claude/skills/gtm-pipeline/_shared/kitt.py --no-find \
    "on request" badge (Step 7b). The company stays in the deck; only the address goes.
 
 Every kept email must also pass the **domain-identity cross-check** (the engine drops wrong-company
-hits automatically). On a ~10-contact demo, PB is a single async batch (~3–6 min).
+hits automatically).
 **A company can mail from another domain than its website.** When its own evidence ties a second
 domain to it (the imprint's or contact page's address, or a domain that redirects to the website),
 write that domain into the optional `email_domain` column before the second provider runs

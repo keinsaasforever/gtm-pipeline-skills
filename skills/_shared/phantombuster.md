@@ -50,7 +50,7 @@ PhantomBuster agent IDs are account-specific. **Do not hardcode them.** Three op
 | **Company enrichment** — SN account data (headcount, revenue, growth) | Sales Navigator Account Scraper.js | `PB_AGENT_SN_ACCOUNT` |
 | **People search** — employees at a company | LinkedIn Company Employees Export.js | `PB_AGENT_EMPLOYEES` |
 | **People search** — SN search export | Sales Navigator Search Export.js | `PB_AGENT_SN_SEARCH` |
-| **Email enrichment** — find professional emails (Priority 1 email provider) | Email Finder.js | `PB_AGENT_EMAIL` |
+| **Email enrichment** — find professional emails (outside the email chain) | Email Finder.js | `PB_AGENT_EMAIL` |
 | **Profile scraping** — full profile data | LinkedIn Profile Scraper.js | `PB_AGENT_PROFILE` |
 | **Signal search** — job postings export | LinkedIn Search Export.js | `PB_AGENT_JOB_SEARCH` |
 | **Warm-up** — like posts before outreach | LinkedIn Auto Liker.js | `PB_AGENT_LIKER` |
@@ -245,7 +245,7 @@ argument = json.dumps({
 })
 ```
 
-### Email Finder (email enrichment — Priority 1 email provider)
+### Email Finder (email enrichment — outside the email chain)
 **Data phantom — no `sessionCookie` / `userAgent`.** Reads its input from a Google
 Sheet tab whose columns are firstName / lastName / companyName / companyWebsite.
 Don't hand-roll this — the reusable engine `_shared/pb_email_finder.py` does the

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-pb_email_finder.py — Priority-1 email enrichment via the PhantomBuster Email Finder.
+pb_email_finder.py — email enrichment via the PhantomBuster Email Finder (outside the email chain).
 
 The PhantomBuster "Email Finder" phantom (emailChooser=phantombuster) resolves a
 professional email from first name + last name + company domain, using PB's built-in
