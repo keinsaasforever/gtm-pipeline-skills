@@ -1,6 +1,6 @@
 ---
 name: gtm-pipeline:company-enrichment
-description: Enrich a company list with structured data and score against ICP. Phase 1: data enrichment (PhantomBuster SN, Parallel Task Group, SimilarWeb, Firecrawl, SerpAPI). Phase 2: ICP scoring by the agent (icp_score 0-100, optional gate ≥70). Use after company-search and before signal-search. Also triggers on "enrich companies", "ICP scoring", "score companies".
+description: Enrich a company list with structured data and score against ICP. Phase 1: data enrichment (Parallel Task Group, SimilarWeb, Firecrawl, SerpAPI). Phase 2: ICP scoring by the agent (icp_score 0-100, optional gate ≥70). Use after company-search and before signal-search. Also triggers on "enrich companies", "ICP scoring", "score companies".
 ---
 
 # Company Enrichment
@@ -34,14 +34,13 @@ Add structured company data. Choose provider based on what's available:
 
 | Provider | Data Points | Input needed | Cost | Notes |
 |----------|-------------|--------------|------|-------|
-| **PB SN Scraper** | Full SN profile: headcount by dept, growth metrics, revenue range, industry, location | SN company URL | Free (SN account) | Most comprehensive |
 | **Parallel Task Group** | Custom fields via web research | Company name + domain | ~USD 0.025–0.05/row | Flexible output schema. Ask which processor |
 | **SimilarWeb via Apify** | Monthly traffic, traffic sources | Domain | Apify credits | Actor: `curious_coder/similarweb-scraper` |
 | **Firecrawl** | Website content, tech stack signals | Domain | Firecrawl credits | Scrape + extract |
 | **SerpAPI** | Domain from company name | Company name | SerpAPI credits | Google search → extract domain |
 | **Pipe0 company data** | TBD — not yet tested | Domain | TBD | Check pipe0 catalog |
 
-**Ask the user which provider to use.** Default: PB SN Scraper if SN URLs available, otherwise Parallel Task Group.
+**Ask the user which provider to use.** Default: Parallel Task Group.
 
 **Before the full batch:** state the estimated cost (rows x per-row cost from the table) and get user approval; test 5-15 rows first (conventions cross-cutting rule 2).
 
@@ -52,18 +51,6 @@ Score enriched companies against client ICP definition.
 ---
 
 ## Phase 1 Execution
-
-### PhantomBuster SN Account Scraper
-
-**Agent:** Sales Navigator Account Scraper (config key: `PB_AGENT_SN_ACCOUNT` in `_shared/local.md`, or look up via PhantomBuster MCP)
-
-Read `_shared/phantombuster.md` for the full API pattern. Use the `/phantombuster` skill to generate the script:
-```
-/phantombuster "Sales Navigator Account Scraper" -- scrape SN company data from <csv_file>, column <sn_url_column>
-```
-
-Input: SN company URLs (one per row in CSV)
-Output per company: name, industry, headcount by dept, location, LinkedIn URL, SN URL, revenue range, growth metrics (6m / 1y / 2y), median tenure
 
 ### Parallel Task Group (Custom Enrichment)
 

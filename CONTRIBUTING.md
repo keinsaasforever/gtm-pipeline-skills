@@ -45,7 +45,6 @@ PRs are reviewed before merging. The `stable` branch is the maintainer's product
 
 Never commit:
 - API keys, session cookies, or secrets
-- PhantomBuster agent IDs (these go in `_shared/local.md`, which is gitignored)
 - Absolute paths (use `~/.claude/skills/...` or `$HOME`)
 - Client names, domains, or real contact data
 - Your name or identifying information
@@ -55,7 +54,6 @@ If a skill needs user-specific config, reference `_shared/local.md` with a confi
 ### Shared Files
 
 - `_shared/conventions.md` — field naming, terminology, directory structure
-- `_shared/phantombuster.md` — PB API patterns and script templates
 - `_shared/local.example.md` — template for personal config (update if you add new config keys)
 
 ### Examples

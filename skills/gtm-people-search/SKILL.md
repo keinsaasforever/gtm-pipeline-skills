@@ -70,8 +70,6 @@ Env var: `SERPAPI_API_KEY`
 | 3rd | **Pipe0 `amplemarket@2`** | 3.00 cr/page, **flat** (1 page = 100 records) | Yes | **Cheap waterfall for FE/BC misses** — separate index covers different shops (+36% shop coverage on DACH SMEs where FE had 0 hits). Company domain + name filters. Always ask for `limit: 100` — 25 costs the same |
 | 4th | **Pipe0 `crustdata@3`** | 0.15 cr **per result returned** (`limit: 25` → 3.75 worst case) | Yes | Richest filter set (29). Low additive value when run after amplemarket (+1 shop out of 81 in DACH test) |
 | 5th | **Pipe0 `parallel@1`** | 0.50 cr flat | Yes | AI entity search — no filters at all, every criterion goes in the objective prose. Use when the structured searches return 0 |
-| 6th | **PhantomBuster Company Employees Export** | Free (LinkedIn account) | Yes | Good when SN not available; scrapes directly from LinkedIn company page |
-| 7th | **PhantomBuster SN Search Export** | Free (SN account) | Yes | Full SN search power; use when you have a saved SN search URL |
 
 **Indexes barely overlap on small EU SMEs** — running FE → `amplemarket@2` → `crustdata@3` is additive, not redundant. In an April 2026 DACH e-commerce run (81 FE-missed shops): amplemarket recovered 29 shops (74 contacts, 35%), crustdata added 1 more shop as fallback. Amplemarket stays first: 3.00 flat for up to 100 rows beats crustdata's 3.75 worst case for 25.
 
@@ -80,8 +78,6 @@ Env var: `SERPAPI_API_KEY`
 2. **Tier 2** — Leadership titles (CEO/MD/Founder) — only if Tier 1 returns 0 contacts AND company traffic ≤ 200K visits/month (large shops likely have dedicated e-comm/marketing staff indexed by FE)
 
 Run the same two-tier logic on whichever finder leads the cadence for the segment (FE or BC). Both bill per person returned: BC 0.10, FE 0.25.
-
-When PhantomBuster is selected: read `_shared/phantombuster.md` and use the `/phantombuster` skill to generate the script. Phantom scripts: "LinkedIn Company Employees Export" (config key `PB_AGENT_EMPLOYEES`) and "Sales Navigator Search Export" (config key `PB_AGENT_SN_SEARCH`).
 
 ### Persona mode (no company list)
 

@@ -21,7 +21,7 @@ Then open a project in Claude Code and run:
 /gtm-pipeline:setup
 ```
 
-The setup skill walks you through API keys, PhantomBuster agent IDs (auto-looked-up via MCP if available), and your first client ICP — in under 10 minutes.
+The setup skill walks you through API keys and your first client ICP — in under 10 minutes.
 
 ---
 
@@ -31,13 +31,12 @@ The setup skill walks you through API keys, PhantomBuster agent IDs (auto-looked
 |-------|-------------|
 | `/gtm-pipeline:setup` | Onboarding — install, configure keys, set up first client |
 | `/gtm-pipeline:pipeline` | Orchestrator — plan and run the full pipeline end-to-end |
-| `/gtm-pipeline:company-search` | Build a company list (Sales Navigator, Parallel FindAll, Firecrawl, web) |
+| `/gtm-pipeline:company-search` | Build a company list (FullEnrich, public directories, Parallel FindAll, Firecrawl) |
 | `/gtm-pipeline:company-enrichment` | Enrich companies with headcount, revenue, growth metrics + ICP scoring (0–100) |
 | `/gtm-pipeline:signal-search` | Find buying intent signals (funding, hiring, leadership). Score each signal 1–100 |
 | `/gtm-pipeline:people-search` | Find contacts by role at target companies, or prospect by persona |
 | `/gtm-pipeline:contact-filter` | Rank and filter contacts before enrichment — saves credits |
 | `/gtm-pipeline:people-enrichment` | Enrich contacts with verified work email and phone |
-| `/gtm-pipeline:outreach` | Run LinkedIn connection requests and messages via PhantomBuster |
 | `/gtm-pipeline:demo` | Generate a demo lead list (~10 contacts + messages) from an ICP description |
 
 ---
@@ -73,7 +72,6 @@ Copy `.env.example` to your env file and fill in:
 | `FIRECRAWL_API_KEY` | firecrawl.dev | Per crawl / per page |
 | `APIFY_API_KEY` | apify.com | Per actor run |
 | `OPENROUTER_API_KEY` | openrouter.ai | Per token |
-| `PHANTOMBUSTER_API_KEY` | phantombuster.com | Plan-based |
 | `BETTERCONTACT_API_KEY` | bettercontact.rocks | Per enrichment (optional) |
 
 You don't need all of them. See `/gtm-pipeline:setup` — it only asks for what your use case requires.
@@ -110,7 +108,7 @@ The setup skill creates this structure for you. See `examples/sample-client-gtm/
 
 ## Personal Configuration
 
-Your API keys and PhantomBuster agent IDs stay on your machine:
+Your API keys and personal settings stay on your machine:
 
 ```
 skills/_shared/local.md     ← gitignored, created from local.example.md by install.sh
@@ -124,7 +122,6 @@ skills/_shared/local.md     ← gitignored, created from local.example.md by ins
 - API keys or session cookies (use `~/.env.gtm` or your env manager)
 - Contact lists, lead data, or CRM exports
 - Client names, domains, or commercial terms
-- PhantomBuster agent IDs (go in `_shared/local.md`, which is gitignored)
 
 ---
 

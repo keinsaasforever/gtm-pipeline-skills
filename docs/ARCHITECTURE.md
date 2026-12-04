@@ -4,7 +4,7 @@
 
 ### Company-First (Finite Markets)
 
-Use when you have a company list, a known industry, or a Sales Navigator search.
+Use when you have a company list or a known industry.
 
 ```
 ┌─────────────────────────────────────────────────────────────────────┐
@@ -12,13 +12,13 @@ Use when you have a company list, a known industry, or a Sales Navigator search.
 └─────────────────────────────────────────────────────────────────────┘
 
  ┌──────────────────┐
- │  company-search  │  Providers: Sales Navigator + PB, Parallel FindAll,
+ │  company-search  │  Providers: FullEnrich, directories, Parallel FindAll,
  │                  │  Firecrawl Agent, web scraping
  └────────┬─────────┘
           │ csv/input/companies_raw.csv
           ▼
  ┌──────────────────────┐
- │  company-enrichment  │  Phase 1: Enrich (PB SN Scraper, Parallel, SimilarWeb,
+ │  company-enrichment  │  Phase 1: Enrich (Parallel, SimilarWeb,
  │                      │  Firecrawl, SerpAPI)
  │                      │  Phase 2: ICP scoring → icp_score 0–100
  └────────┬─────────────┘
@@ -31,15 +31,15 @@ Use when you have a company list, a known industry, or a Sales Navigator search.
  ┌─────────────────┐              ┌──────────────────┐
  │  signal-search  │              │  people-search   │
  │                 │  (parallel   │                  │
- │  4 sources:     │   or         │  company mode:   │
+ │  3 sources:     │   or         │  company mode:   │
  │  - Parallel web │   sequential)│  find contacts   │
  │  - Firecrawl    │              │  at companies    │
  │  - Parallel     │              │                  │
  │    enrichment   │              │  persona mode:   │
- │  - PB Jobs      │              │  no company list │
+ │                 │              │  no company list │
  └────────┬────────┘              └────────┬─────────┘
           │ csv/intermediate/signals.csv   │ csv/intermediate/contacts_found.csv
-          │ (used as outreach context)     │
+          │ (used as message context)      │
           │                               ▼
           │                    ┌──────────────────┐
           │                    │  contact-filter  │  Rank by job tier, industry tier,
@@ -55,8 +55,8 @@ Use when you have a company list, a known industry, or a Sales Navigator search.
           │                             │ csv/output/contacts_enriched.csv
           │                             ▼
           └──────────────────► ┌─────────────────┐
-                               │    outreach     │  LinkedIn connections + messages
-                               │                 │  via PhantomBuster
+                               │   Sales Agent   │  CSV import: messages + outreach
+                               │                 │
                                └─────────────────┘
 ```
 
@@ -100,7 +100,7 @@ Use when you have no company list — discover companies based on buying behavio
                    │
                    ▼
           ┌─────────────────┐
-          │    outreach     │
+          │   Sales Agent   │
           └─────────────────┘
 ```
 
@@ -113,10 +113,10 @@ Use when you have no company list — discover companies based on buying behavio
 | `csv/input/companies_raw.csv` | company-search | company-enrichment |
 | `csv/intermediate/companies_enriched.csv` | company-enrichment Phase 1 | ICP scoring (Phase 2) |
 | `csv/intermediate/companies_scored.csv` | company-enrichment Phase 2 | signal-search, people-search |
-| `csv/intermediate/signals.csv` | signal-search | outreach (context) |
+| `csv/intermediate/signals.csv` | signal-search | Sales Agent import (context) |
 | `csv/intermediate/contacts_found.csv` | people-search | contact-filter |
 | `csv/intermediate/contacts_filtered.csv` | contact-filter | people-enrichment |
-| `csv/output/contacts_enriched.csv` | people-enrichment | outreach |
+| `csv/output/contacts_enriched.csv` | people-enrichment | Sales Agent import |
 
 ---
 
@@ -127,19 +127,17 @@ The pipeline has natural checkpoints where credits are spent. Review output qual
 ```
 company-search          ← credits: Parallel FindAll or Pipe0 searches
         ↓
-company-enrichment      ← credits: PB SN scrape (free w/ plan), or Parallel (~$0.025–0.05/row)
+company-enrichment      ← credits: Parallel (~$0.025–0.05/row)
         ↓
 [ICP gate icp_score ≥ 70]  ← saves downstream credits (signal-search, people-search)
         ↓
 signal-search           ← credits: Parallel web search + enrichment, Firecrawl, OpenRouter
         ↓
-people-search           ← credits: Pipe0, PB scrape, BC Lead Finder, FE Finder
+people-search           ← credits: Pipe0, BC Lead Finder, FE Finder
         ↓
 contact-filter          ← no API cost — local classification only
         ↓
 people-enrichment       ← credits: Kitt + FullEnrich (email), Pipe0 + FullEnrich (phone)
-        ↓
-outreach                ← LinkedIn plan quota (no API cost per message)
 ```
 
 ---
@@ -148,15 +146,14 @@ outreach                ← LinkedIn plan quota (no API cost per message)
 
 | Skill | Recommended Provider | Alternative |
 |-------|---------------------|-------------|
-| Company search | Parallel FindAll | Sales Nav + PB, Firecrawl Agent |
-| Company enrichment | PB SN Account Scraper | Parallel enrichment |
+| Company search | Parallel FindAll | Firecrawl Agent |
+| Company enrichment | Parallel enrichment | SimilarWeb, Firecrawl |
 | ICP scoring | Any LLM via OpenRouter | Claude directly |
 | Signal web search | Parallel (processor: pro) | SerpAPI |
 | Website crawl | Firecrawl | — |
-| People search | Pipe0 | PB Employee Finder, BC Lead Finder, FE Finder |
+| People search | Pipe0 | BC Lead Finder, FE Finder |
 | Email enrichment | Kitt, then FullEnrich | Pipe0, then BetterContact |
 | Phone enrichment | Pipe0 | FullEnrich, then BetterContact |
-| LinkedIn automation | PhantomBuster | — |
 
 ---
 
@@ -167,6 +164,5 @@ All skills read from `~/.claude/skills/gtm-pipeline/_shared/`:
 | File | Purpose |
 |------|---------|
 | `conventions.md` | Field names (snake_case), terminology, provider disambiguation |
-| `phantombuster.md` | PB API patterns, agent config key reference, load_env helper |
-| `local.md` | Personal config — PB agent IDs, GTM_ENV_PATH (gitignored) |
+| `local.md` | Personal config — GTM_ENV_PATH (gitignored) |
 | `local.example.md` | Template to copy when setting up |

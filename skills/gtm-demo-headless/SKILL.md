@@ -20,8 +20,7 @@ cannot drift.
 
 1. **Never ask.** No AskUserQuestion, no "confirm before proceeding", no waiting. Every ambiguity is
    resolved by the defaults below and recorded in `context/icp.md` under `## Assumptions`.
-2. **Never exceed the budget: 70 credits + USD 3 of web research per run** (PhantomBuster runs don't
-   count: flat plan). Read each provider's own
+2. **Never exceed the budget: 70 credits + USD 3 of web research per run**. Read each provider's own
    credit figure as you go (`metadata.credits`, `credits_consumed`, account balance) and keep a
    running total in `run_log.md`. At the cap: stop buying, finish with what you have, log the
    shortfall in `result.json`. Do not "just top up a little".

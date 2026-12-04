@@ -42,7 +42,7 @@ INTERNAL_PREFIXES = ("fe_", "bc_", "pipe0_", "_", "provider_", "raw_")
 # ── Email deliverability policy ──
 # Statuses are normalized to UPPER_SNAKE before comparison. The real anti-"made-up-address"
 # guard is the domain-identity cross-check upstream (people-enrichment) — this is the last net.
-# UNGRADED (PhantomBuster: the phantom returns an address and no verdict at all) is deliberately
+# UNGRADED (a provider that returns an address and no verdict at all) is deliberately
 # absent from every policy but "any": an ungraded address must be verified before it ships to a
 # lead, or be shown as unverified. A run that wants them in the CSV passes email_policy="any"
 # and labels them; it does not get them silently through "standard".

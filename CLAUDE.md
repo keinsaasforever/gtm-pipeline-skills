@@ -17,7 +17,6 @@ company-search
         → people-search
             → contact-filter
                 → people-enrichment
-                    → outreach
 ```
 
 The `pipeline` skill orchestrates this sequence. The `demo` skill runs a condensed version for ~10 contacts.
@@ -34,8 +33,7 @@ See `examples/sample-client-gtm/` for a fully filled-out reference.
 ## Shared Configuration
 
 - `skills/_shared/conventions.md` — field naming, terminology, provider disambiguation
-- `skills/_shared/phantombuster.md` — PB API patterns and agent config key reference
-- `skills/_shared/local.md` — personal config (gitignored): PB agent IDs, GTM_ENV_PATH
+- `skills/_shared/local.md` — personal config (gitignored): GTM_ENV_PATH
 
 ## Field Naming Convention
 
@@ -45,4 +43,4 @@ See the Canonical Field Names table in `_shared/conventions.md`.
 ## New to this repo?
 
 Run `/gtm-pipeline:setup` — it handles installation verification, API key configuration,
-PhantomBuster agent lookup, and first client ICP setup.
+and first client ICP setup.

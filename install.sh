@@ -45,7 +45,7 @@ if [[ ! -f "$LOCAL_MD" ]]; then
     cp "$LOCAL_EXAMPLE" "$LOCAL_MD"
     echo ""
     echo -e "${GREEN}  created${NC} _shared/local.md from local.example.md"
-    echo "           Fill in your PhantomBuster agent IDs and GTM_ENV_PATH."
+    echo "           Fill in your GTM_ENV_PATH."
   fi
 fi
 

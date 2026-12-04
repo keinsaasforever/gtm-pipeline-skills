@@ -78,7 +78,7 @@ rows_in = [
     {"full_name": "Tom Riskant", "company_domain": "risky.de", "email": "tom@risky.de",
      "email_source": "fullenrich"},
     {"full_name": "Eva Weg", "company_domain": "gone.de", "email": "eva@gone.de",
-     "email_source": "phantombuster"},
+     "email_source": "fullenrich"},
     {"full_name": "Sam Still", "company_domain": "nocheck.de", "email": "silent@nocheck.de",
      "email_source": "pipe0"},
 ]
