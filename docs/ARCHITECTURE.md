@@ -49,8 +49,8 @@ Use when you have a company list, a known industry, or a Sales Navigator search.
           │                             │ csv/intermediate/contacts_filtered.csv
           │                             ▼
           │                    ┌──────────────────────┐
-          │                    │  people-enrichment   │  Email waterfall: FE → Pipe0
-          │                    │                      │  Phone: BetterContact → FE
+          │                    │  people-enrichment   │  Email: Kitt → FE → Pipe0 → BC
+          │                    │                      │  Phone: Pipe0 → FE → BC
           │                    └────────┬─────────────┘
           │                             │ csv/output/contacts_enriched.csv
           │                             ▼
@@ -137,7 +137,7 @@ people-search           ← credits: Pipe0, PB scrape, BC Lead Finder, FE Finder
         ↓
 contact-filter          ← no API cost — local classification only
         ↓
-people-enrichment       ← credits: FullEnrich (~$0.10–0.30/email), BetterContact (phone)
+people-enrichment       ← credits: Kitt + FullEnrich (email), Pipe0 + FullEnrich (phone)
         ↓
 outreach                ← LinkedIn plan quota (no API cost per message)
 ```
@@ -154,8 +154,8 @@ outreach                ← LinkedIn plan quota (no API cost per message)
 | Signal web search | Parallel (processor: pro) | SerpAPI |
 | Website crawl | Firecrawl | — |
 | People search | Pipe0 | PB Employee Finder, BC Lead Finder, FE Finder |
-| Email enrichment | FullEnrich | Pipe0 |
-| Phone enrichment | BetterContact | FullEnrich |
+| Email enrichment | Kitt, then FullEnrich | Pipe0, then BetterContact |
+| Phone enrichment | Pipe0 | FullEnrich, then BetterContact |
 | LinkedIn automation | PhantomBuster | — |
 
 ---
