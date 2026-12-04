@@ -448,7 +448,8 @@ def _fetch(urls: list[str], links: bool = False) -> list[dict]:
 
 # A fax number after its label, in any spelling ("Fax:", "Telefax", "Fax-Nr."), also in a table ("| Fax: | …"). This copy only: the Sales Agent's
 # list-enricher reads the fax off the page to mark it, but no demo or skill needs one (Paul, 2026-11-16).
-_FAX = re.compile(r"\b(?:tele)?fax\b[\s.:|-]*(?:(?:nr|nummer|number|no)\b[\s.:|]*)?(\+?[\d\s()/.–-]*\d)", re.I)
+# Not after a letter, but after a digit ("HRB 12345Fax:", text run together) or an escaped "\n" in JSON text, where \b fails.
+_FAX = re.compile(r"(?:(?<![^\W\d_])|(?<=\\[nrt]))(?:tele)?fax\b[\s.:|-]*(?:(?:nr|nummer|number|no)\b[\s.:|]*)?(\+?[\d\s()/.–-]*\d)", re.I)
 
 
 def strip_fax(text):
