@@ -47,7 +47,7 @@ When invoked from the demo flow: **email only, skip all phone providers entirely
 | 3rd | **Pipe0 work-email waterfall** | 60% (SA), 83% (DACH) | its reported `credits.spent` | ~3 min/20 contacts | Solid backup. See Provider 2 |
 | 4th | **BetterContact** (email-only) | ~60% test / **14% production SA** | 0.35 cr/contact | 30–90 min | Last: the slowest, and its email costs the most |
 
-**Recommended flow (email waterfall), the Sales Agent's order:** **Kitt (Provider K) → FE Enrich (v2) → Pipe0 work-email waterfall → BC (last)**, with **every non-Kitt address checked by Kitt** before it is kept (Provider K → The verifier gate). **A demo stops after the second provider** (FullEnrich) and ships only `valid` addresses — see gtm-demo Step 5. FE is **email-first** among the direct-API providers; BC is last because it is the slowest and its email costs the most (and its async email hit rate is low, ~14% production SA). **Max 2 attempts per source**, then fall through. For email, BC ranks below Pipe0, unlike the finder cadence in conventions. Every provider's output must pass the **Domain-Identity Cross-Check** below before it ships. The PhantomBuster Email Finder (Provider 0) is out of the chain: the Sales Agent replaced it with BetterContact on 2026-10-13.
+**Recommended flow (email waterfall), the Sales Agent's order:** **Kitt (Provider K) → FE Enrich (v2) → Pipe0 work-email waterfall → BC (last)**, with **every non-Kitt address checked by Kitt** before it is kept (Provider K → The verifier gate). **A demo stops after the second provider** (FullEnrich) and ships only `valid` addresses — see gtm-demo Step 5. FE is **email-first** among the direct-API providers; BC is last because it is the slowest and its email costs the most (and its async email hit rate is low, ~14% production SA). **Max 2 attempts per source**, then fall through. For email, BC ranks below Pipe0, unlike the finder cadence in conventions. Every provider's output must pass the **Domain-Identity Cross-Check** below before it ships.
 
 ### Domain-Identity Cross-Check (critical)
 
@@ -59,7 +59,7 @@ Deliverability status is **blind to identity.** Providers return `DELIVERABLE` e
 - **Drop identity mismatches** even when status is `DELIVERABLE`.
 - **A company's mail domain can differ from its website.** When the company's own evidence ties another domain to it
   (the imprint's or contact page's address, or a domain that redirects to the website), put it in the optional
-  `email_domain` column (space-separated for several). `pb_email_finder.py` and gtm-demo's `fe_enrich.py` then keep an
+  `email_domain` column (space-separated for several). gtm-demo's `fe_enrich.py` (through `_shared/email_domain.py`) then keeps an
   address on it as a `match`; without it the right person's address is dropped as a mismatch (a supplier run, 2026-10-12).
   Read the imprint only through `_shared/legal_pages.py` (conventions.md rule 15): never a data-protection or security
   officer, never a fax number.
@@ -87,7 +87,6 @@ The Sales Agent's order since 2026-11-27 (Pipe0 first, on a benchmark).
 ### LinkedIn URL (when missing)
 
 - **Pipe0 `people:profileurl:name@1`** — 0.60 cr/person, needs name + company_name + location_hint
-- **PhantomBuster Profile Scraper** (config key: `PB_AGENT_PROFILE`) — scrape full profile data from existing LinkedIn URL; use `/phantombuster` skill with phantom name "LinkedIn Profile Scraper" and CSV path. See `_shared/phantombuster.md`.
 
 ---
 
@@ -184,7 +183,7 @@ python3 ~/.claude/skills/gtm-pipeline/_shared/kitt.py \
 
 Finds an address for every row that has none, then checks every address that came from another
 provider. An address on two rows stays only with the person its local part names, otherwise both
-lose it (`email_status` `shared`): Kitt can return one mailbox for two people at one company. `--no-find` checks only (use it for the gate pass after PB/FE/Pipe0); `--keep-rejected`
+lose it (`email_status` `shared`): Kitt can return one mailbox for two people at one company. `--no-find` checks only (use it for the gate pass after FE/Pipe0/BC); `--keep-rejected`
 leaves a rejected address in the column for inspection (it still never ships — the verdict does
 that). Column names are flags: `--name-col` (falls back to `first_name` + `last_name`),
 `--domain-col`, `--email-col`, `--status-col`, `--source-col`. Every rejected row is printed with
@@ -205,53 +204,6 @@ its verdict, so a run can be reported before anything is removed from a deck.
 
 USD 0.005 per address found, misses free; checks ~USD 0.0015 each. In the dashboard a Kitt find bills the
 client 0.5 credits and checks bill nothing — a demo's whole Kitt spend is cents.
-
----
-
-## Provider 0: PhantomBuster Email Finder (outside the waterfall)
-
-**Not in the email chain any more** (the Sales Agent replaced it with BetterContact, 2026-10-13); run it only when asked to. Uses the PhantomBuster "Email Finder" phantom (`emailChooser: "phantombuster"`), which resolves a professional email from **first name + last name + company domain** via PB's own multi-provider email waterfall (BetterContact et al.). It is a **data** phantom — **no LinkedIn session cookie needed** (unlike Connect/Message agents).
-
-**Key difference from the other providers:** input is read from a **Google Sheet**, not a JSON POST body. The engine **creates a fresh blank sheet for each run** (so rows from different projects/runs never mix), link-shares it read-only so PhantomBuster can read it, stages the contacts, runs the phantom, then **deletes the sheet** on success (gspread's `del_spreadsheet`: permanent, it skips the Drive trash). You don't manage any sheet yourself.
-
-### Prerequisites (all three, else it's N/A → skip)
-- `PHANTOMBUSTER_API_KEY` in the env
-- Google OAuth available to `gspread` — `GOOGLE_CLIENT_SECRET_FILE` (+ optional `GOOGLE_AUTHORIZED_USER_FILE`). The engine creates/shares/deletes its own sheet, so **no pre-existing sheet ID is needed.**
-- Agent ID resolved via `PB_AGENT_EMAIL` (env / `_shared/local.md`), or by phantom name "Email Finder" through the PB API/MCP. See `_shared/phantombuster.md`.
-
-**If any prerequisite is missing the engine exits `3` — a clean "not available" signal. Treat exit 3 as "skip PB, start the waterfall at FullEnrich."** Do not treat it as an error.
-**A phantom run that failed also exits 3**: a non-zero exit code, a run that did not finish, or an `[error]` line in its
-log ("You have no remaining emails", "Storage full", 2026-10-12). Until then such a run exited 0 with "0 emails
-returned", which looks like PB found nothing and ends a demo's email step one provider early.
-
-### Run
-```bash
-source "$HOME/.claude/skills/gtm-pipeline/_shared/resolve_env.sh" && \
-while IFS= read -r line; do export "$line"; done < <(grep -E '^(PHANTOMBUSTER_API_KEY|GOOGLE_CLIENT_SECRET_FILE|GOOGLE_AUTHORIZED_USER_FILE|PB_AGENT_EMAIL)=' "$GTM_ENV_PATH") && \
-python3 ~/.claude/skills/gtm-pipeline/_shared/pb_email_finder.py \
-  --input  csv/intermediate/contacts_filtered.csv \
-  --output csv/intermediate/contacts_pb_email.csv \
-  --client-slug {client-slug}     # names the fresh staging sheet for identifiability
-rc=$?   # rc==3 → PB N/A, skip to FullEnrich on the SAME input CSV
-```
-
-Then run the FullEnrich pass (Provider 1) on the rows that still have **no email** — the engine leaves those blank and preserves every original column, so `contacts_pb_email.csv` becomes the input to FE.
-
-### Behaviour
-- **Fresh sheet per run.** A new blank spreadsheet `gtm-pb-email-staging {slug} {date}` is created, link-shared read-only (so PB can read it), used, then deleted on success (kept on failure or with `--keep-staging`; `--no-share` if your PB reads Drive via a Google connection instead).
-- Column names default to the GTM people schema (`first_name`, `last_name`, `company_name`, `company_domain`, `email`, `email_status`, `email_source`) — all overridable via flags.
-- Only rows with **first + last + domain** and **no email yet** are sent to PB; the rest fall through untouched. (Before 2026-09-18 it staged rows that already had an email too, and PB bills per email found, so those were paid for twice and then discarded by the write-back.)
-- Batches of 50. Per batch: stage → launch → wait 180s → poll (10s, 600s cap) → fetch `resultObject` (console-log regex fallback).
-- **Domain-identity cross-check is applied automatically.** An email whose domain doesn't belong to the target company is **dropped** (left blank → falls through to FE), honouring the MANDATORY cross-check below. Use `--keep-mismatch` only if you deliberately want to keep them.
-- The verdict has four values: `match`, `subdomain`, **`other_tld`**, `mismatch`. `other_tld` = same brand label, different TLD, and it is dropped like a mismatch: on 2026-09-17 PB returned `first.last@brand.fr` (the brand's French namesake, another company) for a contact at `brand.no` and the old TLD-agnostic check graded it `match`. A real parent domain (`group.com` for a `groupproperties.se` contact) also lands here — confirm it by hand before keeping it.
-- Sets `email_source = "phantombuster"`, `email_status = "UNGRADED"`, and the domain verdict in its own `email_domain_check` column. `~1 credit per email found`.
-- ⚠ **PB grades nothing** (312 measured rows: an address or an error, never a status). `sanitize.py`'s `standard` policy therefore **drops every PB address** from the lead-facing output by design. If PB is your only source for a contact, either verify the address first or ship it labelled unverified (deck badge `est-warn`, LinkedIn draft only) — do not pass `email_policy="any"` to slip ungraded addresses into a client CSV unlabelled.
-
-### Notes
-- Agent ID is account-specific; the engine's built-in default is the keinsaas account's — **resolve your own** via `PB_AGENT_EMAIL`.
-- Because PB is async (~3–6 min/batch), on a large batch it is slower wall-clock than FE but wraps several providers in one call. For a ~10-contact demo it's one batch.
-- The fresh staging sheet briefly holds lead names + domains on an "anyone-with-link: reader" link while PB reads it; it's deleted right after. If that transient exposure isn't acceptable, connect your Google account inside PhantomBuster and pass `--no-share`.
-- Legacy: pass `--staging-spreadsheet-id <id>` to reuse one sheet's `pb_email_staging` tab instead of creating fresh (not recommended — risks cross-project row mixing).
 
 ---
 

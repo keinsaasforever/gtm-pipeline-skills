@@ -28,16 +28,13 @@ Contact-filter classifies on company-level fields (`company_employee_count`, `co
 
 | Source | Fields Provided | Cost |
 |--------|----------------|------|
-| PB LinkedIn Profile Scraper (`enrichWithCompanyData: true`) | employee_count, hq, industry, specialities | Free (PB plan + LinkedIn account) |
-| PB Sales Navigator Account Scraper | employee_count, hq, industry, growth metrics | Free (PB plan + SN account) |
-| PB LinkedIn Company Scraper | Full company page data | Free (PB plan + LinkedIn account) |
 | FullEnrich Company Finder | employee_count, hq, industry | 0.25 credits/company |
 | Pipe0 `companies:profiles:amplemarket@2` | employee_count, hq, industry | 2.00 credits/page (100 results) |
 | Pipe0 `companies:profiles:crustdata@3` | employee_count, hq, industry | **0.15 credits per result** (not per page) |
 
 **Where company data typically comes from:**
 - **Company-First workflow:** Already enriched in the company-enrichment step.
-- **Persona workflow:** Run PB Profile Scraper with `enrichWithCompanyData: true` during/after people-search.
+- **Persona workflow:** FullEnrich's Finder returns headcount and industry with each person; for other sources run one of the providers above.
 - **Standalone:** Run one of the API providers above before contact-filter.
 
 **If company data is missing:** The filter falls back to job-title-only classification. It skips company-dependent dimensions (industry tier, location tier from HQ, size filter) and relies on `job_tier` and person location only.

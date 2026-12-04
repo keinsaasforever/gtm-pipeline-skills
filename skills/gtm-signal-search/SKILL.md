@@ -423,7 +423,6 @@ Order of magnitude (agent backend): **web search only ≈ USD 0.01 per company; 
 
 ## What's Missing (To Document)
 
-- PhantomBuster LinkedIn Jobs Scraper as a fifth source (the n8n workflow has it conceptually but doesn't wire it in)
 - Firecrawl Agent (`POST /v2/agent`) for Signal-First discovery (find companies *by signal* without a starting company list)
 - Exa Websets via Pipe0 for signal-based company discovery
 - Auto-fix retry on LLM JSON parse failure (currently fails to empty list — consider a one-shot retry-with-feedback)

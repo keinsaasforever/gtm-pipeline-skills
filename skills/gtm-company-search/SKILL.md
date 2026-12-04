@@ -1,6 +1,6 @@
 ---
 name: gtm-pipeline:company-search
-description: Build a list of companies matching ICP criteria. Use when a client needs a company list — no existing list, wants to expand, or signal-based discovery needs enrichment. Providers: FullEnrich Company Search (default for firmographic filters), public directories and open databases via TinyFish (free; hospitals, association members, exhibitors, rankings, registers), Sales Navigator + PhantomBuster, Parallel FindAll, Firecrawl Agent, Pipe0 Amplemarket, BC/FE byproduct. Also triggers on "build company list", "find companies", "company search".
+description: Build a list of companies matching ICP criteria. Use when a client needs a company list — no existing list, wants to expand, or signal-based discovery needs enrichment. Providers: FullEnrich Company Search (default for firmographic filters), public directories and open databases via TinyFish (free; hospitals, association members, exhibitors, rankings, registers), Parallel FindAll, Firecrawl Agent, Pipe0 Amplemarket, BC/FE byproduct. Also triggers on "build company list", "find companies", "company search".
 ---
 
 # Company Search
@@ -21,7 +21,6 @@ Build a list of companies matching ICP criteria. Returns a CSV with domains and 
 | Input | Required | Source |
 |-------|----------|--------|
 | ICP definition | Yes | User prompt, `context/icp.md`, or discovery questions |
-| SN search URL | Optional | Sales Navigator saved search |
 | Existing partial list | Optional | User-provided CSV |
 
 ---
@@ -32,7 +31,7 @@ Build a list of companies matching ICP criteria. Returns a CSV with domains and 
 takes company filters directly **and returns the companies for free**, so buying companies first
 pays off only when you need **≥2 contacts per company**, when the account list is itself a
 deliverable or a gate the client reviews, or when discovery is company-shaped anyway (client CSV,
-directory, Sales Navigator, FindAll). A requirement that needs research or scoring is **not** a
+directory, FindAll). A requirement that needs research or scoring is **not** a
 reason on its own: screen the companies the people search returned instead.
 
 **Default: FullEnrich Company Search** whenever the ICP can be written as filters (industry,
@@ -103,19 +102,6 @@ source "$HOME/.claude/skills/gtm-pipeline/_shared/resolve_env.sh" && \
   filter key or an off-list value. The script refuses both, so don't bypass it.
 - `logo_url` points at a fullenrich.com host. Never put it in a client deck (the deck names no
   provider). Use the domain favicon as the deck template does.
-
-### From Sales Navigator (most comprehensive B2B data)
-
-1. **SN Account Search → PhantomBuster SN Account Scraper**
-   - Rich data: name, industry, headcount, location, LinkedIn URL, SN URL, employee search URLs, revenue range, growth metrics, department headcounts
-   - PhantomBuster agent: `Sales Navigator Account Scraper`
-   - Input: SN search URL
-   - Output: full company profile data
-
-2. **SN Lead Search → PhantomBuster Employee Export**
-   - When you want contacts directly (skip separate people search)
-   - PhantomBuster agent: `Sales Navigator Employee Export`
-   - Input: spreadsheet of company URLs
 
 ### From Parallel FindAll (signal-based discovery)
 
@@ -289,8 +275,6 @@ pages work the same way.
 | Have | Missing | Solution |
 |------|---------|----------|
 | Names / LinkedIn URLs | Domains | TinyFish search (free, step 5 of the directory route); SerpAPI domain lookup as the fallback (see people-search Step 0) |
-| Names / domains | LinkedIn URLs | PhantomBuster URL Finder |
-| LinkedIn company URLs | SN URLs | PhantomBuster can derive |
 
 ### SerpAPI Domain Lookup
 ```
@@ -305,19 +289,6 @@ GET https://serpapi.com/search
 Extract: `urllib.parse.urlparse(organic_results[0]["link"]).netloc.removeprefix("www.")`
 
 Always spot-check domains — SerpAPI returns wrong results for generic names and global brands.
-
----
-
-## PhantomBuster API
-
-```
-Auth: X-Phantombuster-Key-1: <key>
-Launch:  POST /api/v2/agents/launch  (agent ID + override arguments)
-Poll:    GET /api/v2/agents/fetch?id=<agent_id>  (status == "finished")
-Result:  GET /api/v2/containers/fetch-result-object  (or download S3 CSV)
-```
-
-Agent IDs: `_shared/local.md` (PB_AGENT_* table). Detailed API + in-script env loading: `_shared/phantombuster.md`.
 
 ---
 
@@ -338,7 +309,6 @@ present the options with estimated costs and get approval.
 ### 3. Test Run
 - For FullEnrich: `--dry-run` first (free), then `--max 10`, then read `metadata.total` and the rows
 - For FindAll: start with `match_limit: 10`, review results
-- For SN+PB: export 10–20 companies, verify data quality
 - For Firecrawl Agent: test with a small prompt
 - For a directory: fetch the list, count its rows, check that the distinguishing attribute is there, and verify 5 domains before extracting the rest
 
@@ -375,18 +345,10 @@ company_specialities, company_technologies, fe_company_id
 `fe_company_id` is what `fe_search.py people` joins on. Keep it in every downstream CSV
 (sanitize strips `fe_*` from the lead-facing output).
 
-Additional fields from SN (if available):
-```
-sales_navigator_company_url, employee_search_url, decision_makers_search_url,
-year_founded, revenue_range, growth_6m, growth_1y, growth_2y,
-headcount_engineering, headcount_sales, headcount_operations, headcount_it
-```
-
 ---
 
 ## What's Missing (To Document)
 
-- PhantomBuster API: full launch/poll/download flow for each agent (SN Account Scraper, Employee Export, URL Finder)
 - Firecrawl Agent (`POST /v2/agent`): request/response format with structured schema
 - Exa Websets via Pipe0: company discovery endpoint
 - n8n workflow API: export/import existing flows for new client instances

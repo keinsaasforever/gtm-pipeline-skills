@@ -39,7 +39,7 @@ renderer, deck QA), and `references/README.md` holds the data contract they shar
 - Message generation is optional but recommended
 - **Signal search is opt-in** — off by default. Enable via `--with-signals` flag or explicit user request. See Step 5.5.
 - **Budget: 70 credits + USD 3 of web research per run, hard.** This covers everything: finder rows,
-  email enrichment, signal/web calls. **PhantomBuster runs don't count** (flat plan, Paul 2026-09-24). Track the spend in `run_log.md` as you go (each provider
+  email enrichment, signal/web calls. Track the spend in `run_log.md` as you go (each provider
   returns its own credit count — read it, don't estimate). **On reaching the cap the run stops
   buying, ships what it already has, and logs the shortfall.** It never asks for more, and it never
   buys "a few more rows to rank from".
@@ -311,9 +311,9 @@ source "$HOME/.claude/skills/gtm-pipeline/_shared/resolve_env.sh" && \
 while IFS= read -r line; do export "$line"; done < <(grep -E '^KITT_API_KEY=' "$GTM_ENV_PATH") && \
 python3 ~/.claude/skills/gtm-pipeline/_shared/kitt.py \
   --input csv/intermediate/contacts_filtered.csv --output csv/intermediate/contacts_kitt.csv
-# … then PB or FE on the rows kitt.py left without an email, then the gate: …
+# … then FE (references/fe_enrich.py) on the rows kitt.py left without an email, then the gate: …
 python3 ~/.claude/skills/gtm-pipeline/_shared/kitt.py --no-find \
-  --input csv/intermediate/contacts_pb_email.csv --output csv/intermediate/contacts_enriched.csv
+  --input csv/intermediate/contacts_fe_email.csv --output csv/intermediate/contacts_enriched.csv
 ```
 
 **A rejected address never removes the contact.** Two ways out, in order:
@@ -332,14 +332,14 @@ hits automatically).
 **A company can mail from another domain than its website.** When its own evidence ties a second
 domain to it (the imprint's or contact page's address, or a domain that redirects to the website),
 write that domain into the optional `email_domain` column before the second provider runs
-(space-separated when there are several); `pb_email_finder.py` and `references/fe_enrich.py` then
-keep an address on it. A similar name is not evidence. A supplier run, 2026-10-12: the site sat on
+(space-separated when there are several); `references/fe_enrich.py` then
+keeps an address on it. A similar name is not evidence. A supplier run, 2026-10-12: the site sat on
 one domain, the imprint gave info@ on another that redirected to the site, and the check dropped
 the right person's address on it. Read an imprint only through `_shared/legal_pages.py`
 (conventions.md rule 15): never a data-protection or security officer, never a fax number.
 
 Additional enrichment for message personalization (if available):
-- LinkedIn headline and summary (from LinkedIn scrape via PhantomBuster)
+- LinkedIn headline and summary (when the finder returned them)
 - Recent LinkedIn posts (2–3 per contact) — significantly improves message quality
 
 **Minimum viable fields for message generation:**
@@ -734,6 +734,5 @@ points, so fixes here reach both.
 
 ## What's Missing (To Document)
 
-- LinkedIn post scraping via PhantomBuster API (launch, poll, download)
 - Stripe payment trigger integration (paid full-pipeline path)
 - Queue/concurrency layer in front of the webhook runner (the runner itself is provided under `deploy/`)

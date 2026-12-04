@@ -31,7 +31,6 @@ Ask: **What data does the user have?**
 | **Contacts CSV** | Names + companies, missing contact info | Skip to people-enrichment |
 | **Signal data** | Companies found via signals | Skip to company-enrichment/scoring |
 | **Demo webhook** | ICP prompt, ~10 contacts scope | Run demo skill |
-| **SN search URL** | Sales Navigator saved search | Run company-search (SN+PB) → continue |
 
 ---
 
@@ -45,14 +44,14 @@ the companies, so a scoring requirement alone does not justify buying companies 
   whose company fails. Cheapest at one contact per company.
 - **Company-First** when you need **≥2 contacts per company** (see the cost rule), when the account
   list is a deliverable or a gate the client reviews, or when discovery is company-shaped anyway
-  (client CSV, directory, Sales Navigator, FindAll). A public list (hospitals, association members,
+  (client CSV, directory, FindAll). A public list (hospitals, association members,
   exhibitors, a ranking) comes free: company-search → *From a directory or open database*.
 - **Signal-First** only when the signal *is* the way to find companies: mandatory, and no finder
   filter covers it (funding and hiring are filters, so they are not Signal-First).
 
 ### Company-First Workflow (Finite Markets)
 
-**When:** Client provides a company list, known industry, or uses Sales Navigator. The market is bounded — you know (or can enumerate) the target companies.
+**When:** Client provides a company list or a known industry. The market is bounded — you know (or can enumerate) the target companies.
 
 **Full sequence:**
 ```

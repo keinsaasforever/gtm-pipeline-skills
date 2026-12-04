@@ -5,7 +5,7 @@ mail.group.de for group-technik.com): FE searches the first, and an address on a
 Keeps all columns; adds email, email_status, email_source, email_domain_check. Drops wrong-company domains."""
 import csv, json, os, subprocess, sys, time
 sys.path.insert(0, os.path.expanduser("~/.claude/skills/gtm-pipeline/_shared"))
-from pb_email_finder import email_domain_matches
+from email_domain import email_domain_matches
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/126 Safari/537.36"
 def call(method, path, body=None):
     cmd = ["curl", "-s", "-X", method, f"https://app.fullenrich.com/api/v2{path}", "-A", UA,
@@ -40,7 +40,7 @@ for e in results:
     email, status = best.get("email") or "", best.get("status") or ""
     if not email or status in ("INVALID", "INVALID_DOMAIN"): continue
     check = email_domain_matches(email, r["company_domain"], r.get("email_domain", ""))
-    if check in ("mismatch", "other_tld"):  # other_tld is usually another country's company (pb_email_finder)
+    if check in ("mismatch", "other_tld"):  # other_tld is usually another country's company (email_domain.py)
         dropped += 1; print(f"  DROP mismatch: {r['full_name']} @ {r['company_domain']} -> {email}"); continue
     r.update(email=email, email_status=status, email_source="fullenrich", email_domain_check=check); found += 1
 with open(dst, "w", newline="") as fh:

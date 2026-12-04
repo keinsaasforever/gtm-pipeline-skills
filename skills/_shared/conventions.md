@@ -232,7 +232,7 @@ Routes:
 2. **Company first** when one of these holds, not because a requirement needs scoring:
    **≥2 contacts per company** (the math above), the **account list is itself a deliverable** the
    client reviews or the pipeline gates on, or **discovery is already company-shaped** (a directory,
-   Sales Navigator, FindAll, a client CSV). Then people search keyed to those companies
+   FindAll, a client CSV). Then people search keyed to those companies
    (FullEnrich: `fe_company_id`; others: domain, then company LinkedIn URL).
 3. **Signal first** only when a signal is **mandatory and is the entry point** — companies without
    it must never be contacted and no filter expresses it. Start from the signal source (FindAll,
@@ -412,13 +412,8 @@ Each line is exported as it stands, so a value with spaces stays whole; keep val
 | `TAVILY_API_KEY` | Tavily | signal-search (`--site-search tavily`, optional, for comparisons) |
 | `PARALLEL_API_KEY` | Parallel AI | people-search (FindAll), signal-search, company-search, company-enrichment |
 | `APIFY_API_KEY` | Apify | company-enrichment (SimilarWeb traffic) |
-| `PHANTOMBUSTER_API_KEY` | PhantomBuster | company-enrichment (SN scraper), people-search (employees), outreach |
-| `LINKEDIN_SESSION_COOKIE` | LinkedIn li_at cookie | all PhantomBuster agents |
-| `LINKEDIN_USER_AGENT` | Browser user agent | all PhantomBuster agents |
 
 Other credentials (Stripe) are requested when the corresponding skill runs. `OPENROUTER_API_KEY` is **legacy/optional** — needed only for `signal_search.py --llm-backend openrouter`; the default `agent` path needs no LLM key (see Model Routing).
-
-**PhantomBuster** scripts load vars in-script rather than via export+inject — see `_shared/phantombuster.md`.
 
 ---
 
@@ -466,25 +461,25 @@ def pipe0_request(method, path, body=None):
 
 All CSV outputs use **snake_case**. When ingesting data from providers that use camelCase or different naming, map to canonical names on first contact.
 
-| Canonical (snake_case) | PB / LinkedIn (camelCase) | FullEnrich / BetterContact | Pipe0 |
-|------------------------|---------------------------|----------------------------|-------|
-| `company_name` | `companyName` | `company_name` | `company_name` |
-| `company_domain` | `companyUrl` (extract domain) | `company_domain` | `domain` |
-| `company_linkedin_url` | `linkedInCompanyUrl` | `company_linkedin_url` | `linkedin_url` |
-| `company_industry` | `linkedinCompanyIndustry` | `industry` | `industry` |
-| `company_hq_location` | `linkedinCompanyHeadquarter` | `headquarters` | `hq_location` |
-| `company_employee_count` | `linkedinCompanyEmployeesCount` | `employee_count` | `employees` |
-| `company_specialities` | `linkedinCompanySpecialities` | — | — |
-| `company_founded_year` | `linkedinCompanyFoundedYear` | `founded_year` | `founded` |
-| `linkedin_profile_url` | `profileUrl` | `linkedin_url` | `profile_url` |
-| `full_name` | `fullName` | `full_name` | `name` |
-| `first_name` | `firstName` | `first_name` | `first_name` |
-| `last_name` | `lastName` | `last_name` | `last_name` |
-| `job_title` | `currentJob` / `title` | `contact_job_title` | `title` |
-| `email` | — | `email` | `email` |
-| `email_status` | — | `email_status` | `status` |
-| `phone` | — | `phone_number` | `phone` |
-| `location` | `location` | `location` | `location` |
+| Canonical (snake_case) | FullEnrich / BetterContact | Pipe0 |
+|------------------------|----------------------------|-------|
+| `company_name` | `company_name` | `company_name` |
+| `company_domain` | `company_domain` | `domain` |
+| `company_linkedin_url` | `company_linkedin_url` | `linkedin_url` |
+| `company_industry` | `industry` | `industry` |
+| `company_hq_location` | `headquarters` | `hq_location` |
+| `company_employee_count` | `employee_count` | `employees` |
+| `company_specialities` | — | — |
+| `company_founded_year` | `founded_year` | `founded` |
+| `linkedin_profile_url` | `linkedin_url` | `profile_url` |
+| `full_name` | `full_name` | `name` |
+| `first_name` | `first_name` | `first_name` |
+| `last_name` | `last_name` | `last_name` |
+| `job_title` | `contact_job_title` | `title` |
+| `email` | `email` | `email` |
+| `email_status` | `email_status` | `status` |
+| `phone` | `phone_number` | `phone` |
+| `location` | `location` | `location` |
 
 **When a skill outputs CSV:** use canonical names. **When a skill ingests CSV from a provider:** map to canonical names before writing the intermediate file.
 
@@ -517,7 +512,6 @@ Several providers have similarly-named products. Be explicit about which is mean
 |---------|-------|---------|-------|
 | **Kitt find_email** | people-enrichment | **Priority-1 email enrichment** | Live finder: full name + company domain, $0.005 per address found, misses free. Its hits come back verified. Engine: `_shared/kitt.py` |
 | **Kitt verify_email** | people-enrichment | **The verifier gate** | Checks every *other* provider's address before it is kept. `valid` / `valid-risky` / `unknown` / `invalid`; a demo ships `valid` and `valid-risky` (and an `unknown` the organisation's own site publishes, as `published`). Same engine, `--no-find` |
-| **PhantomBuster Email Finder** | people-enrichment | **Outside the email chain** | PB's built-in email waterfall via the "Email Finder" phantom, staged from a Google Sheet by `_shared/pb_email_finder.py`. The Sales Agent replaced it with BetterContact (2026-10-13); run it only when asked to. Grades nothing, so every PB address goes through the Kitt gate. |
 | **BetterContact Lead Finder** | people-search | Synchronous people discovery API | Returns contacts by company + role filters |
 | **BetterContact async enrichment** | people-enrichment | Async email/phone enrichment | **Last in both chains** (email: Kitt → FullEnrich → Pipe0 → BC; phone: Pipe0 → FullEnrich → BC): the slowest, and its finds cost the most. Email hit rate is low (~14% in our tests). |
 | **FullEnrich Company Search** | company-search | Firmographic company discovery (`POST /v2/company/search`) | Default company source. 0.25 cr per company returned. Its `id` joins exactly to the Finder's `current_company_ids`. Script: `_shared/fe_search.py` |
