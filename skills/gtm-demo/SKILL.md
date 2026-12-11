@@ -70,6 +70,11 @@ they even sell / why do they want this audience" gap):
 1. **Resolve the requester's own domain** from their email (e.g. `name@acme.de` → `acme.de`),
    scrape/enrich it, and establish what *they* sell. Multi-offering companies: confirm **which
    product line** the demo is for — the prompt's stated product can mismatch the real one.
+   **Read the sitemap before picking pages** (free, no crawl): `/sitemap.xml`, or the `Sitemap:` line
+   in `/robots.txt` (an index file lists further sitemaps). From its URLs, pick the pages that show what
+   the client sells and to whom (products and solutions, industries, customers, references and case
+   studies, members, partners and dealers, about) and fetch those. The home page and its menu miss pages
+   nobody links from the navigation. No sitemap → follow the home page's links.
 2. **Determine the relationship to the target audience** — a target term (e.g. "call centers")
    is usually a segment they *sell to*, not what they are. Classify: sell-to / buy-from /
    acquire / partner / recruit. Persona keywords derive from this, not from a guess.
