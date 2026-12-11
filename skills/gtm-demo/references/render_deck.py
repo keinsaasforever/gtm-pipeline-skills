@@ -1,7 +1,7 @@
 """Render the keinsaas demo deck from ../deck_template.html + context/deck.json + csv/intermediate/deck_data.json
 + csv/output/contacts_enriched.csv (embedded for the download button). python3 render_deck.py <out.html>"""
 import html, json, os, re, sys
-from common import deck_config
+from common import deck_config, demo_link
 
 TPL = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "deck_template.html"), encoding="utf-8").read()
 cfg, data = deck_config(), json.load(open("csv/intermediate/deck_data.json", encoding="utf-8"))
@@ -14,6 +14,7 @@ LABELS = {
                stat1="Entscheider", stat1_named="Ansprechpartner", stat2="mit aktuellem Kaufsignal", stat3="geprüfte E-Mail-Adressen", stat3_all="E-Mail-Adressen",
                eyebrow="Lead-Stichprobe", disclaimer="Das ist keine Produktdemo, sondern eine Stichprobe: Leads nach deinen Kriterien, gefunden von der Engine hinter unserem Sales Agent.",
                download="CSV herunterladen", expand="Alle aufklappen", collapse="Alle zuklappen", signup="Kostenlos starten",
+               open_list="Liste im Sales Agent öffnen", price="7 Tage gratis testen, danach €299 im Monat, monatlich kündbar",
                months=["Jan.", "Feb.", "März", "Apr.", "Mai", "Juni", "Juli", "Aug.", "Sept.", "Okt.", "Nov.", "Dez."]),
     "en": dict(signal="Buying signal", fit="Why they fit", contact="Decision-maker", subject="Subject", draft="Draft message",
                verified="verified", likely="likely valid", published="published on their website", on_request="Email on request",
@@ -22,6 +23,7 @@ LABELS = {
                stat1="decision-makers", stat1_named="named contacts", stat2="with a fresh buying signal", stat3="checked email addresses", stat3_all="email addresses",
                eyebrow="Lead sample", disclaimer="This is not a product demo but a sample: leads that fit your criteria, found by the engine behind our Sales Agent.",
                download="Download CSV", expand="Expand all", collapse="Collapse all", signup="Start free",
+               open_list="Open the list in Sales Agent", price="Free for 7 days, then €299 a month, cancel monthly",
                months=["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]),
 }
 L = LABELS[cfg["lang"]]
@@ -94,6 +96,9 @@ if not n_sig:  # zero signals never show (Paul, 2026-10-09): no signal tile, no 
     zero = re.compile(r"[^.!?]*\b(?:0|zero|null|no|none|kein\w*)\b[^.!?]*signal[^.!?]*[.!?]?\s*", re.I)
     for k in ("hero_headline", "hero_intro", "method_note", "footer_headline", "footer_body", "footer_meta"):
         cfg[k] = zero.sub("", cfg[k]).strip()
+if not cfg.get("show_price"):
+    page = re.sub(r"\n[^\n]*\{\{PRICE\}\}[^\n]*", "", page)
+link = demo_link()  # the requester's own workspace: its link takes the free start's place
 tokens = {
     "LANG": cfg["lang"], "CLIENT_NAME": cfg["client_name"], "HERO_HEADLINE": cfg["hero_headline"], "HERO_INTRO": cfg["hero_intro"],
     "STAT1_N": str(len(data)), "STAT1_LABEL": L["stat1_named"] if any(r.get("contact_label") for r in data) else L["stat1"],
@@ -107,7 +112,8 @@ tokens = {
     "CTA_LABEL": cfg["cta_label"], "FOOTER_META": cfg["footer_meta"], "CSV_FILENAME": f'{cfg["client_slug"]}_prospects.csv',
     "CALENDAR_URL": "https://calendar.google.com/calendar/appointments/schedules/AcZssZ3GtDafshGBFMT8j6ThW0mQ3wjSpKod2bJpu0KqktYZ7Mr-tcPQdHZ6bmN7EyIxqQ2Ln-AwLtZX",
     # The free start in the Sales Agent (100 free credits; the 7-day trial once it is on). ref=demo counts it.
-    "SIGNUP_URL": "https://sales.keinsaas.com/signup?ref=demo", "SIGNUP_LABEL": L["signup"],
+    "SIGNUP_URL": link or "https://sales.keinsaas.com/signup?ref=demo", "SIGNUP_LABEL": L["open_list"] if link else L["signup"],
+    "PRICE": L["price"],
 }
 page = re.sub(r"<!--.*?-->\n?", "", page, flags=re.S)  # template authoring notes stay out of the deliverable
 page = page.replace('"{{CSV_DATA}}"', json.dumps(csv_text, ensure_ascii=False).replace("</", "<\\/"))
