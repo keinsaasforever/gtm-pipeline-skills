@@ -615,6 +615,15 @@ result to `csv/output/`.
      https://sales.keinsaas.com/signup?ref=demo, so a prospect who likes the demo can start without a
      call (Paul 2026-11-18/20). `render_deck.py` fills both. These elements are the grafted-in pieces;
      the rest is the standard combined-deck look.
+   - **The requester's own workspace (optional).** When someone built the requester a Sales Agent
+     workspace and wrote its personal link to `deck/link.txt` (one line,
+     `https://sales.keinsaas.com/open/<token>`, which asks for a code), the outlined button reads
+     "Liste im Sales Agent öffnen" / "Open the list in Sales Agent" with that link, in the free start's
+     place: no sign-up button competes with it. The booking button stays. The link appears nowhere else
+     (not as text, not in meta, not in the cover email), and you never print or copy it: the renderer
+     reads the file. Without the file the deck keeps both buttons above. `"show_price": true` in
+     `deck.json` adds one price line under the buttons ("7 Tage gratis testen, danach €299 im Monat,
+     monatlich kündbar"); leave it out unless whoever built the workspace sets it.
    - **`{{CSV_DATA}}`**: embed the sanitized `csv/output/` rows as an escaped JS string (`\r\n`
      line endings; quote any field containing a comma) so the Download button emits a real CSV
      offline — no server. Set `{{CSV_FILENAME}}` to `{client-slug}_prospects.csv`.
@@ -678,7 +687,8 @@ sentences with no pipeline/sourcing detail. **The hero carries the lead-sample d
 Also assert the deck's plumbing survived templating: the
 **Download-CSV button** (`id="dl"`) with a non-empty `CSV` string, the **footer CTA** (`.cta-btn`),
 and the Expand-all toggle (`id="toggle"`) are all present, and the embedded CSV row count == card
-count.
+count. **The buttons:** the booking button always; beside it the free start, or with `deck/link.txt` that
+link exactly once and no sign-up; the price line exactly when `show_price` is set.
 
 ### Output CSV Columns (post-sanitize; empty/internal columns auto-dropped)
 

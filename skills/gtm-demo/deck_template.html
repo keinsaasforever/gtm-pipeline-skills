@@ -4,7 +4,8 @@
   Look: "combined deck" (signal-first + ICP-first segments, approach blocks,
   hot/fit signals with source links, deliverability badges, A/B-CTA chips, expand-all).
   Plus the two grafted-in elements: a Download-CSV button (.dl, in the list bar) and a
-  big footer call-to-action button (.cta-btn -> booking link) and beside it the free start (.cta-alt -> /signup).
+  big footer call-to-action button (.cta-btn -> booking link) and beside it the free start (.cta-alt -> /signup),
+  or the requester's own workspace when deck/link.txt holds its link; under them the price line when show_price is set.
 
   Fill every {{TOKEN}}. Drive it from the SANITIZED csv/output/ + context/ files.
   Do NOT hand-copy a prior client's copy — regenerate hooks/messages per contact.
@@ -113,6 +114,7 @@ footer p{color:rgba(255,255,255,.7);margin-top:12px;max-width:70ch}
 .cta-row{display:flex;flex-wrap:wrap;column-gap:12px}
 .cta-alt{background:transparent;border:1px solid rgba(255,255,255,.55);box-shadow:none;text-shadow:none}
 .cta-alt:hover{background:rgba(255,255,255,.08);box-shadow:none}
+.cta-price{font-size:13px;margin-top:14px}
 .foot-meta{font-size:12px;color:rgba(255,255,255,.4);margin-top:30px}
 @media(max-width:720px){.hero h1{font-size:31px}.stats{gap:24px}}
 @media print{body{background:#fff}.lead{break-inside:avoid;box-shadow:none}header,.hero,footer{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
@@ -170,8 +172,9 @@ footer p{color:rgba(255,255,255,.7);margin-top:12px;max-width:70ch}
 <footer><div class="wrap">
   <h2>{{FOOTER_HEADLINE}}</h2>
   <p>{{FOOTER_BODY}}</p>
-  <!-- Footer CTAs: keinsaas's booking link, and the free start (sign-up) beside it. -->
+  <!-- Footer CTAs: keinsaas's booking link, and beside it the free start (sign-up) or the requester's own workspace. -->
   <div class="cta-row"><a class="cta-btn" href="{{CALENDAR_URL}}" target="_blank" rel="noopener">{{CTA_LABEL}} &#8594;</a><a class="cta-btn cta-alt" href="{{SIGNUP_URL}}" target="_blank" rel="noopener">{{SIGNUP_LABEL}}</a></div>
+  <p class="cta-price">{{PRICE}}</p>
   <div class="foot-meta">{{FOOTER_META}}</div>
 </div></footer>
 <script>
