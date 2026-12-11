@@ -14,6 +14,7 @@ LABELS = {
                stat1="Entscheider", stat1_named="Ansprechpartner", stat2="mit aktuellem Kaufsignal", stat3="geprüfte E-Mail-Adressen", stat3_all="E-Mail-Adressen",
                eyebrow="Lead-Stichprobe", disclaimer="Das ist keine Produktdemo, sondern eine Stichprobe: Leads nach deinen Kriterien, gefunden von der Engine hinter unserem Sales Agent.",
                download="CSV herunterladen", expand="Alle aufklappen", collapse="Alle zuklappen", signup="Kostenlos starten",
+               card_open="Ansprechpartner & Nachricht", card_close="Zuklappen",
                months=["Jan.", "Feb.", "März", "Apr.", "Mai", "Juni", "Juli", "Aug.", "Sept.", "Okt.", "Nov.", "Dez."]),
     "en": dict(signal="Buying signal", fit="Why they fit", contact="Decision-maker", subject="Subject", draft="Draft message",
                verified="verified", likely="likely valid", published="published on their website", on_request="Email on request",
@@ -22,6 +23,7 @@ LABELS = {
                stat1="decision-makers", stat1_named="named contacts", stat2="with a fresh buying signal", stat3="checked email addresses", stat3_all="email addresses",
                eyebrow="Lead sample", disclaimer="This is not a product demo but a sample: leads that fit your criteria, found by the engine behind our Sales Agent.",
                download="Download CSV", expand="Expand all", collapse="Collapse all", signup="Start free",
+               card_open="Contact & message", card_close="Close",
                months=["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]),
 }
 L = LABELS[cfg["lang"]]
@@ -64,7 +66,7 @@ def card(r):
     cta = L["cta_a"] if r["cta_variant"] == "A" else L["cta_b"]
     return (f'<details class="lead"><summary class="lead-top"><img class="fav" src="https://www.google.com/s2/favicons?domain={e(r["company_domain"])}&sz=64" alt="" loading="lazy" onerror="this.style.display=\'none\'">'
             f'<div class="lead-id"><div class="lead-name">{e(r["company_name"])}</div><a class="lead-domain" href="https://{e(r["company_domain"])}" target="_blank" rel="noopener">{e(r["company_domain"])}</a></div>'
-            f'<div class="lead-tags">{tag}<span class="tag">{e(r["location"])}</span><span class="tag tag-lang">{e(r["lang"])}</span></div><span class="chev" aria-hidden="true">&#9662;</span></summary>'
+            f'<div class="lead-tags">{tag}<span class="tag">{e(r["location"])}</span><span class="tag tag-lang">{e(r["lang"])}</span></div><span class="chev"><span class="chev-open">{e(L["card_open"])}</span><span class="chev-close">{e(L["card_close"])}</span><span class="chev-arrow" aria-hidden="true">&#9662;</span></span></summary>'
             f'<div class="lead-body">{box}{contact}<div class="msg"><div class="msglabel">{L["draft"]} <span class="cta-chip">{cta}</span></div>{email_block}{li_block}</div></div></details>')
 
 
@@ -102,7 +104,7 @@ tokens = {
     "STAT3_N": str(sum(bool(r["email"]) for r in data)),
     "STAT3_LABEL": L["stat3_all"] if any(r["email_status"] == "published" for r in data) else L["stat3"],
     "STAT4_N": cfg["stat4"]["n"], "STAT4_LABEL": cfg["stat4"]["label"],
-    "LBL_EYEBROW": L["eyebrow"], "LBL_DISCLAIMER": L["disclaimer"], "LBL_DOWNLOAD": L["download"], "LBL_EXPAND": L["expand"], "LBL_COLLAPSE": L["collapse"],
+    "LBL_EYEBROW": L["eyebrow"], "LBL_DISCLAIMER": L["disclaimer"], "LBL_DOWNLOAD": L["download"], "LBL_EXPAND": L["expand"], "LBL_COLLAPSE": L["collapse"], "LBL_CARD_OPEN": L["card_open"], "LBL_CARD_CLOSE": L["card_close"],
     "METHOD_NOTE": cfg["method_note"], "FOOTER_HEADLINE": cfg["footer_headline"], "FOOTER_BODY": cfg["footer_body"],
     "CTA_LABEL": cfg["cta_label"], "FOOTER_META": cfg["footer_meta"], "CSV_FILENAME": f'{cfg["client_slug"]}_prospects.csv',
     "CALENDAR_URL": "https://calendar.google.com/calendar/appointments/schedules/AcZssZ3GtDafshGBFMT8j6ThW0mQ3wjSpKod2bJpu0KqktYZ7Mr-tcPQdHZ6bmN7EyIxqQ2Ln-AwLtZX",
