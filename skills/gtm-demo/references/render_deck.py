@@ -100,7 +100,11 @@ if not n_sig:  # zero signals never show (Paul, 2026-10-09): no signal tile, no 
         cfg[k] = zero.sub("", cfg[k]).strip()
 if not cfg.get("show_price"):
     page = re.sub(r"\n[^\n]*\{\{PRICE\}\}[^\n]*", "", page)
-link = demo_link()  # the requester's own workspace: its link takes the free start's place
+book = ("https://calendar.google.com/calendar/appointments/schedules/AcZssZ3GtDafshGBFMT8j6ThW0mQ3wjSpKod2bJpu0KqktYZ7Mr-tcPQdHZ6bmN7EyIxqQ2Ln-AwLtZX", cfg["cta_label"])
+# The free start in the Sales Agent (100 free credits; the 7-day trial once it is on). ref=demo counts it.
+start = ("https://sales.keinsaas.com/signup?ref=demo", L["signup"])
+link = demo_link()  # the requester's own workspace is the main button, the booking the second (Paul 2026-12-12)
+(main_url, main_label), (alt_url, alt_label) = ((link, L["open_list"]), book) if link else (book, start)
 tokens = {
     "LANG": cfg["lang"], "CLIENT_NAME": cfg["client_name"], "HERO_HEADLINE": cfg["hero_headline"], "HERO_INTRO": cfg["hero_intro"],
     "STAT1_N": str(len(data)), "STAT1_LABEL": L["stat1_named"] if any(r.get("contact_label") for r in data) else L["stat1"],
@@ -111,15 +115,13 @@ tokens = {
     "STAT4_N": cfg["stat4"]["n"], "STAT4_LABEL": cfg["stat4"]["label"],
     "LBL_EYEBROW": L["eyebrow"], "LBL_DISCLAIMER": L["disclaimer"], "LBL_DOWNLOAD": L["download"], "LBL_EXPAND": L["expand"], "LBL_COLLAPSE": L["collapse"], "LBL_CARD_OPEN": L["card_open"], "LBL_CARD_CLOSE": L["card_close"],
     "METHOD_NOTE": cfg["method_note"], "FOOTER_HEADLINE": cfg["footer_headline"], "FOOTER_BODY": cfg["footer_body"],
-    "CTA_LABEL": cfg["cta_label"], "FOOTER_META": cfg["footer_meta"], "CSV_FILENAME": f'{cfg["client_slug"]}_prospects.csv',
-    "CALENDAR_URL": "https://calendar.google.com/calendar/appointments/schedules/AcZssZ3GtDafshGBFMT8j6ThW0mQ3wjSpKod2bJpu0KqktYZ7Mr-tcPQdHZ6bmN7EyIxqQ2Ln-AwLtZX",
-    # The free start in the Sales Agent (100 free credits; the 7-day trial once it is on). ref=demo counts it.
-    "SIGNUP_URL": link or "https://sales.keinsaas.com/signup?ref=demo", "SIGNUP_LABEL": L["open_list"] if link else L["signup"],
+    "FOOTER_META": cfg["footer_meta"], "CSV_FILENAME": f'{cfg["client_slug"]}_prospects.csv',
+    "MAIN_URL": main_url, "MAIN_LABEL": main_label, "ALT_URL": alt_url, "ALT_LABEL": alt_label,
     "PRICE": L["price"],
 }
 page = re.sub(r"<!--.*?-->\n?", "", page, flags=re.S)  # template authoring notes stay out of the deliverable
 page = page.replace('"{{CSV_DATA}}"', json.dumps(csv_text, ensure_ascii=False).replace("</", "<\\/"))
 for k, v in tokens.items():
-    page = page.replace("{{" + k + "}}", v if k in ("CALENDAR_URL", "SIGNUP_URL") else e(v))
+    page = page.replace("{{" + k + "}}", v if k in ("MAIN_URL", "ALT_URL") else e(v))
 open(sys.argv[1], "w", encoding="utf-8").write(page)
 print(f"wrote {sys.argv[1]}: {len(data)} cards; unfilled tokens: {sorted(set(re.findall(r'{{[A-Z0-9_]+}}', page)))}")

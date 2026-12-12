@@ -127,7 +127,8 @@ assert 'class="cmail"' not in (tmp / "deck.html").read_text()
 assert run("qa_deck.py", "deck.html").startswith("PASS")
 
 page = (tmp / "deck.html").read_text()                     # no link file: booking + free start, no price line
-assert "sales.keinsaas.com/signup?ref=demo" in page and "/open/" not in page and "cta-price\">" not in page
+assert '<a class="cta-btn" href="https://calendar.google.com/calendar/appointments/' in page and "/open/" not in page
+assert '<a class="cta-btn cta-alt" href="https://sales.keinsaas.com/signup?ref=demo"' in page and "cta-price\">" not in page
 link = "https://sales.keinsaas.com/open/" + "A1b2-C3d4_" * 4 + "xyz"   # made up, the token's 43 characters
 (tmp / "deck").mkdir()
 (tmp / "deck/link.txt").write_text(link + "\n")
@@ -135,15 +136,27 @@ cfg = json.loads((tmp / "context/deck.json").read_text())
 (tmp / "context/deck.json").write_text(json.dumps({**cfg, "show_price": True}))
 out = run("render_deck.py", "deck.html")
 page = (tmp / "deck.html").read_text()
-assert link not in out and page.count(link) == 1 and "/signup" not in page, "the link once, in the free start's place"
-assert f'href="{link}" target="_blank" rel="noopener">Open the list in Sales Agent</a>' in page
-assert "calendar.google.com/calendar/appointments" in page and "then €299 a month" in page
+assert link not in out and page.count(link) == 1 and "/signup" not in page, "the link once, as the main button"
+assert (f'<a class="cta-btn" href="{link}" target="_blank" rel="noopener">Open the list in Sales Agent &#8594;</a>'
+        '<a class="cta-btn cta-alt" href="https://calendar.google.com/calendar/appointments/') in page
+assert "then €299 a month" in page
 assert run("qa_deck.py", "deck.html").startswith("PASS")
 (tmp / "bad.html").write_text(page.replace("</footer>", f'<p>{link}</p></footer>'))
 assert "a workspace link more than once" in run("qa_deck.py", "bad.html")
+swapped = page.replace(f'class="cta-btn" href="{link}"', f'class="cta-btn cta-alt" href="{link}"')  # the link outlined
+(tmp / "bad.html").write_text(swapped.replace('class="cta-btn cta-alt" href="https://calendar', 'class="cta-btn" href="https://calendar'))
+assert "the main button is not" in run("qa_deck.py", "bad.html")
 (tmp / "deck/link.txt").write_text(link[:-1])               # a short token: render and QA both refuse
 bad = subprocess.run([sys.executable, str(HERE / "render_deck.py"), "deck.html"], cwd=tmp, env=ENV, capture_output=True, text=True)
 assert bad.returncode == 1 and "holds no" in bad.stderr and link[:-1] not in bad.stderr + bad.stdout
 (tmp / "deck/link.txt").unlink()                           # a deck rendered with a link fails QA without the file
 assert "without deck/link.txt" in run("qa_deck.py", "deck.html") and "price line" not in run("qa_deck.py", "deck.html")
+preview = "https://preview.example.test/open/" + "A1b2-C3d4_" * 4 + "xyz"   # a test on a preview's origin
+(tmp / "deck/link.txt").write_text(preview)
+bad = subprocess.run([sys.executable, str(HERE / "render_deck.py"), "deck.html"], cwd=tmp, env=ENV, capture_output=True, text=True)
+assert bad.returncode == 1 and "holds no https://sales.keinsaas.com/open/" in bad.stderr   # the live origin by default
+ENV["SALES_AGENT_ORIGIN"] = "https://preview.example.test"
+run("render_deck.py", "deck.html")
+assert f'<a class="cta-btn" href="{preview}"' in (tmp / "deck.html").read_text()
+assert run("qa_deck.py", "deck.html").startswith("PASS")
 print("ok")

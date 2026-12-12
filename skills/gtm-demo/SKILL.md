@@ -607,19 +607,19 @@ result to `csv/output/`.
      invalid or unchecked (Step 5). On an `est-warn` card
      **drop the email draft and keep only the LinkedIn draft**.
    - **List bar** carries a **Download-CSV button** (`.dl`) beside the Expand-all toggle; the
-     footer carries a **big CTA button** (`.cta-btn`) linking to **keinsaas's** booking page, always
-     (the deck is a keinsaas pitch to the prospect, never the prospect's own demo link):
-     `{{CALENDAR_URL}}` = https://calendar.google.com/calendar/appointments/schedules/AcZssZ3GtDafshGBFMT8j6ThW0mQ3wjSpKod2bJpu0KqktYZ7Mr-tcPQdHZ6bmN7EyIxqQ2Ln-AwLtZX
+     footer carries a **big CTA button** (`.cta-btn`, `{{MAIN_URL}}`) linking to **keinsaas's** booking
+     page (the deck is a keinsaas pitch to the prospect, never the prospect's own demo link):
+     https://calendar.google.com/calendar/appointments/schedules/AcZssZ3GtDafshGBFMT8j6ThW0mQ3wjSpKod2bJpu0KqktYZ7Mr-tcPQdHZ6bmN7EyIxqQ2Ln-AwLtZX
      (Paul 2026-11-20: the booking page for first Sales Agent calls). Beside it, outlined, the
-     **free start** (`.cta-alt`): "Kostenlos starten" / "Start free" → `{{SIGNUP_URL}}` =
+     **free start** (`.cta-alt`, `{{ALT_URL}}`): "Kostenlos starten" / "Start free" →
      https://sales.keinsaas.com/signup?ref=demo, so a prospect who likes the demo can start without a
      call (Paul 2026-11-18/20). `render_deck.py` fills both. These elements are the grafted-in pieces;
      the rest is the standard combined-deck look.
    - **The requester's own workspace (optional).** When someone built the requester a Sales Agent
      workspace and wrote its personal link to `deck/link.txt` (one line,
-     `https://sales.keinsaas.com/open/<token>`, which asks for a code), the outlined button reads
-     "Liste im Sales Agent öffnen" / "Open the list in Sales Agent" with that link, in the free start's
-     place: no sign-up button competes with it. The booking button stays. The link appears nowhere else
+     `https://sales.keinsaas.com/open/<token>`, which asks for a code), that link is the main button:
+     "Liste im Sales Agent öffnen" / "Open the list in Sales Agent". The booking becomes the outlined
+     second button, and no sign-up button competes with them (Paul 2026-12-12). The link appears nowhere else
      (not as text, not in meta, not in the cover email), and you never print or copy it: the renderer
      reads the file. Without the file the deck keeps both buttons above. `"show_price": true` in
      `deck.json` adds one price line under the buttons ("7 Tage gratis testen, danach €299 im Monat,
@@ -687,8 +687,9 @@ sentences with no pipeline/sourcing detail. **The hero carries the lead-sample d
 Also assert the deck's plumbing survived templating: the
 **Download-CSV button** (`id="dl"`) with a non-empty `CSV` string, the **footer CTA** (`.cta-btn`),
 and the Expand-all toggle (`id="toggle"`) are all present, and the embedded CSV row count == card
-count. **The buttons:** the booking button always; beside it the free start, or with `deck/link.txt` that
-link exactly once and no sign-up; the price line exactly when `show_price` is set.
+count. **The buttons:** the booking link exactly once. Without `deck/link.txt` it is the main button and the free
+start the second; with the file, that link exactly once as the main button, the booking the second and no sign-up.
+The price line exactly when `show_price` is set.
 
 ### Output CSV Columns (post-sanitize; empty/internal columns auto-dropped)
 

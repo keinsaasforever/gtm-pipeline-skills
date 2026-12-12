@@ -3,7 +3,8 @@ import csv, json, os, re, sys
 
 sys.path.insert(0, os.path.expanduser("~/.claude/skills/gtm-pipeline/_shared"))
 KEPT = ("valid", "valid-risky", "published")  # statuses that ship (gtm-demo Step 5)
-DEMO_LINK = re.compile(r"https://sales\.keinsaas\.com/open/[A-Za-z0-9_-]{43}")  # a personal workspace link
+ORIGIN = os.environ.get("SALES_AGENT_ORIGIN", "https://sales.keinsaas.com")  # another origin only to test on a preview
+DEMO_LINK = re.compile(re.escape(ORIGIN) + r"/open/[A-Za-z0-9_-]{43}")  # a personal workspace link
 
 
 def deck_config():
@@ -16,7 +17,7 @@ def demo_link():
         return ""
     link = open("deck/link.txt", encoding="utf-8").read().strip()
     if not DEMO_LINK.fullmatch(link):
-        sys.exit("deck/link.txt holds no https://sales.keinsaas.com/open/<token> link")
+        sys.exit(f"deck/link.txt holds no {ORIGIN}/open/<token> link")
     return link
 
 
