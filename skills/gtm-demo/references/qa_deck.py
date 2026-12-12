@@ -78,7 +78,8 @@ if link:  # the requester's own workspace is the main button, the booking the se
 else:
     check(main and main.group(1).startswith(book), "the booking button is missing")
     check(alt and "sales.keinsaas.com/signup" in alt.group(1), "the free-start button (/signup) is missing")
-check(page.count(ORIGIN + "/open/") == (1 if link else 0), "a workspace link more than once, or without deck/link.txt")
+hosts = {"sales.keinsaas.com", ORIGIN.split("://", 1)[-1]}  # bare text counts too, and the live host on a preview test
+check(sum(page.count(h + "/open/") for h in hosts) == (1 if link else 0), "a workspace link more than once, or without deck/link.txt")
 check(page.count(book) == 1, "the booking link more than once")
 check(('<p class="cta-price">' in page) == bool(cfg.get("show_price")), "price line and show_price disagree")
 m = re.search(r'const CSV = ("(?:[^"\\]|\\.)*");', page, re.S)

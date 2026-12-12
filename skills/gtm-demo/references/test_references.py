@@ -141,8 +141,8 @@ assert (f'<a class="cta-btn" href="{link}" target="_blank" rel="noopener">Open t
         '<a class="cta-btn cta-alt" href="https://calendar.google.com/calendar/appointments/') in page
 assert "then €299 a month" in page
 assert run("qa_deck.py", "deck.html").startswith("PASS")
-(tmp / "bad.html").write_text(page.replace("</footer>", f'<p>{link}</p></footer>'))
-assert "a workspace link more than once" in run("qa_deck.py", "bad.html")
+(tmp / "bad.html").write_text(page.replace("</footer>", f'<p>{link.removeprefix("https://")}</p></footer>'))
+assert "a workspace link more than once" in run("qa_deck.py", "bad.html")   # also as bare text
 swapped = page.replace(f'class="cta-btn" href="{link}"', f'class="cta-btn cta-alt" href="{link}"')  # the link outlined
 (tmp / "bad.html").write_text(swapped.replace('class="cta-btn cta-alt" href="https://calendar', 'class="cta-btn" href="https://calendar'))
 assert "the main button is not" in run("qa_deck.py", "bad.html")

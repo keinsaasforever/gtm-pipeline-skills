@@ -122,6 +122,6 @@ tokens = {
 page = re.sub(r"<!--.*?-->\n?", "", page, flags=re.S)  # template authoring notes stay out of the deliverable
 page = page.replace('"{{CSV_DATA}}"', json.dumps(csv_text, ensure_ascii=False).replace("</", "<\\/"))
 for k, v in tokens.items():
-    page = page.replace("{{" + k + "}}", v if k in ("MAIN_URL", "ALT_URL") else e(v))
+    page = page.replace("{{" + k + "}}", e(v))
 open(sys.argv[1], "w", encoding="utf-8").write(page)
 print(f"wrote {sys.argv[1]}: {len(data)} cards; unfilled tokens: {sorted(set(re.findall(r'{{[A-Z0-9_]+}}', page)))}")
