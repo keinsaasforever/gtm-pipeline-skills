@@ -1,7 +1,7 @@
 """gtm-demo Step 7c self-QA on the rendered deck. python3 qa_deck.py <deck.html> (from {client-slug}-gtm/).
 Prints PASS or every failed check; exits 1 on failure."""
 import csv, html, io, json, re, sys
-from common import KEPT, deck_config
+from common import KEPT, ORIGIN, deck_config, demo_link
 
 cfg = deck_config()
 page = open(sys.argv[1], encoding="utf-8").read()
@@ -68,7 +68,20 @@ check(cfg["hero_intro"].count(". ") <= 1, "hero intro > 2 sentences")
 check('class="disclaimer"' in page, "hero lead-sample disclaimer missing")
 check("tool" in cfg["footer_body"].lower(), "footer body never says the call walks them through the tool")
 check('id="dl"' in page and 'id="toggle"' in page and 'class="cta-btn' in page, "plumbing missing (dl / toggle / cta-btn)")
-check("sales.keinsaas.com/signup" in page, "the free-start button (/signup) is missing")
+link, book = demo_link(), "https://calendar.google.com/calendar/appointments/"
+main = re.search(r'<a class="cta-btn" href="([^"]*)"', page)
+alt = re.search(r'<a class="cta-btn cta-alt" href="([^"]*)"', page)
+if link:  # the requester's own workspace is the main button, the booking the second, and no sign-up beside them
+    check(main and main.group(1) == link, "the main button is not deck/link.txt's link")
+    check(alt and alt.group(1).startswith(book), "the second button is not the booking")
+    check("sales.keinsaas.com/signup" not in page, "a sign-up button beside the workspace link")
+else:
+    check(main and main.group(1).startswith(book), "the booking button is missing")
+    check(alt and "sales.keinsaas.com/signup" in alt.group(1), "the free-start button (/signup) is missing")
+hosts = {"sales.keinsaas.com", ORIGIN.split("://", 1)[-1]}  # bare text counts too, and the live host on a preview test
+check(sum(page.count(h + "/open/") for h in hosts) == (1 if link else 0), "a workspace link more than once, or without deck/link.txt")
+check(page.count(book) == 1, "the booking link more than once")
+check(('<p class="cta-price">' in page) == bool(cfg.get("show_price")), "price line and show_price disagree")
 m = re.search(r'const CSV = ("(?:[^"\\]|\\.)*");', page, re.S)
 check(m is not None, "embedded CSV missing")
 if m:
