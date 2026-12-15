@@ -29,7 +29,9 @@ renderer, deck QA), and `references/README.md` holds the data contract they shar
 
 ## Demo Restrictions
 
-- **No phone enrichment** — email only
+- **No phone numbers at all** — email only. Never enrich them, and never copy a published one (imprint, website, job
+  ad) onto a card, into the CSV or into a headline number: a list of public switchboard numbers makes it look as if
+  the engine finds nothing better. When the request asks for phones, name them as a shortfall.
 - **Size: 10 contacts per segment, 2 segments by default** (split evenly), 3 when the prompt names
   three customer groups (Step 1b), otherwise a third segment only if the first two came back short
   and coverage is there. **30 contacts is the hard maximum**, and
