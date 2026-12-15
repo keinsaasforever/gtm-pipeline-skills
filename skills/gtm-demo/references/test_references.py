@@ -35,7 +35,7 @@ def write_signals(fresh):
     "segments": [{"key": "a", "title": "Bottlers", "intro": "US bottlers."}],
     "approach_signal": "A dated development.", "approach_icp": "What each company buys.",
     "method_note": "We found no fresh signal at these companies. Every contact was checked.",
-    "footer_headline": "Next?", "footer_body": "In a short call we walk you through the tool.", "footer_meta": "Prepared for Acme",
+    "footer_headline": "Next?", "footer_body": "These lists, tuned closer to what you want. Fresh every week with buying signals, phone numbers and more.", "footer_meta": "Prepared for Acme",
     "cta_label": "Book a time", "signoff": {"en": "Best,\nSam"}}))
 people = [("Joshua", "Lane", "acme-casks.com", "Hi Josh,", "Spirits buyer"), ("Mia", "Stone", "stone-spirits.com", "Hi Mia,", "")]
 
@@ -96,7 +96,12 @@ write_signals(fresh=False)
 run("build_output.py")
 run("render_deck.py", "deck.html")
 page = (tmp / "deck.html").read_text()
-assert "buying signal" not in page and "0 with" not in page, "a zero signal count shows"
+assert "a fresh buying signal" not in page and "0 with" not in page, "a zero signal count shows"
+rows = {r["full_name"]: r for r in csv.DictReader(open(tmp / "csv/output/contacts_enriched.csv", newline="", encoding="utf-8"))}
+assert rows["Mia Stone"]["email_message"] == ("Hi Mia,\nYour own label bottles single casks.\n\nWe source Scotch casks.\n\n"
+                                             "Shall I send three offers?\nBest,\nSam"), "a blank line between the email paragraphs"
+assert rows["Joshua Lane"]["linkedin_message"] == ("Hi Josh,\nYou bottle single casks under your own label.\n\n"
+    "We source Scotch casks for US bottlers. Shall I send you three current offers?"), "a blank line between the LinkedIn paragraphs"
 assert "no fresh signal" not in page and "Every contact was checked." in page
 assert '<div class="clabel">Spirits buyer</div>' in page and '<div class="clabel">Decision-maker</div>' in page
 assert ">named contacts<" in page
@@ -139,8 +144,12 @@ page = (tmp / "deck.html").read_text()
 assert link not in out and page.count(link) == 1 and "/signup" not in page, "the link once, as the main button"
 assert (f'<a class="cta-btn" href="{link}" target="_blank" rel="noopener">Open the list in Sales Agent &#8594;</a>'
         '<a class="cta-btn cta-alt" href="https://calendar.google.com/calendar/appointments/') in page
-assert "then €299 a month" in page
-assert run("qa_deck.py", "deck.html").startswith("PASS")
+assert "Up front: 7 days free, no credit card, then from €95 a month, €239 with outreach." in page
+assert run("qa_deck.py", "deck.html").startswith("PASS")   # the footer teaser says "phone numbers", no call
+for ask in ("In a short call we walk you through the tool.", "Wir zeigen es dir im Termin.", "Let's book a Meeting."):
+    (tmp / "context/deck.json").write_text(json.dumps({**cfg, "show_price": True, "footer_body": ask}))
+    assert "footer body asks for or mentions a call" in run("qa_deck.py", "deck.html"), ask
+(tmp / "context/deck.json").write_text(json.dumps({**cfg, "show_price": True}))
 (tmp / "bad.html").write_text(page.replace("</footer>", f'<p>{link.removeprefix("https://")}</p></footer>'))
 assert "a workspace link more than once" in run("qa_deck.py", "bad.html")   # also as bare text
 (tmp / "bad.html").write_text(page.replace("</footer>", "<p>Tel. 030 1234567</p></footer>"))   # a made-up number

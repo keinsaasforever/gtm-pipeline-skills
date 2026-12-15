@@ -49,7 +49,7 @@ Both CTA variants are yes/no questions offering something free (`A` and `B` offe
  "stat4": {"n": "3", "label": "Branchen"}, "org_plural": "optional, what the segment line counts: \"Kommunen\", \"charities\" (default Unternehmen / companies)",
  "segments": [{"key": "machinery", "title": "Maschinenbau", "intro": "who they are, who decides"}],
  "approach_signal": "…", "approach_icp": "…", "method_note": "…",
- "footer_headline": "…", "footer_body": "what the call covers, incl. a walk through the tool", "footer_meta": "Erstellt für Acme von keinsaas · Monat Jahr",
+ "footer_headline": "…", "footer_body": "1-2 short sentences: a teaser of what the Sales Agent adds to a list like this, never a call", "footer_meta": "Erstellt für Acme von keinsaas · Monat Jahr",
  "cta_label": "Termin buchen", "signoff": {"de": "Viele Grüße\nName", "fr": "Meilleures salutations\nName"},
  "show_price": "optional true: the price line under the buttons"}
 ```

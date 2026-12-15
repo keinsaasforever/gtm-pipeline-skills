@@ -47,7 +47,7 @@ for c in contacts():
     if lang == "de" and reg == "sie" and INFORMAL.search(text): errs.append(f"{who}: informal '{INFORMAL.search(text).group()}' in a Sie draft")
     if lang == "de" and reg == "du" and FORMAL.search(text): errs.append(f"{who}: formal '{FORMAL.search(text).group()}' in a Du draft")
     if (fit := len(m.get("why_they_fit", ""))) > 200: warns.append(f"{who}: why_they_fit {fit} > ~200")
-    li = len(m["li_p1"]) + 1 + len(m["li_p2"])
+    li = len(m["li_p1"]) + 2 + len(m["li_p2"])  # the blank line between the paragraphs counts, sanitize caps the joined text
     if li > 400: errs.append(f"{who}: LinkedIn {li} > 400")
     li_cta = re.split(r"(?<=[.?])\s+", m["li_p2"].strip())[-1]
     if not li_cta.endswith("?"): errs.append(f"{who}: LinkedIn CTA is not a question")
