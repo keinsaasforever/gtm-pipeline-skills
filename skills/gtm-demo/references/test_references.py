@@ -81,6 +81,14 @@ msgs["https://www.linkedin.com/in/mia"]["why_they_fit"] = "Bottles single casks.
 (tmp / "csv/intermediate/messages.json").write_text(json.dumps(msgs))
 assert "why_they_fit 220 > ~200" in run("check_messages.py")  # deck copy over its target: a warning
 write_messages("Hi Josh,")
+msgs = json.loads((tmp / "csv/intermediate/messages.json").read_text())   # the blank lines count against the caps
+msgs["https://www.linkedin.com/in/joshua"]["li_p2"] = "A" * (399 - len(msgs["https://www.linkedin.com/in/joshua"]["li_p1"]) - 1) + "?"
+mia = msgs["https://www.linkedin.com/in/mia"]
+mia["email_p2"] = "W" * (449 - len(mia["email_p1"].split("\n", 1)[1]) - len(mia["email_p3"].split("\n")[0]) - 2)
+(tmp / "csv/intermediate/messages.json").write_text(json.dumps(msgs))
+out = run("check_messages.py")
+assert "LinkedIn 401 > 400" in out and "email body 451 not in 320-450" in out, out
+write_messages("Hi Josh,")
 
 write_signals(fresh=True)                                  # a hook that restates its signal or names a job ad fails
 msgs = json.loads((tmp / "csv/intermediate/messages.json").read_text())
@@ -96,7 +104,7 @@ write_signals(fresh=False)
 run("build_output.py")
 run("render_deck.py", "deck.html")
 page = (tmp / "deck.html").read_text()
-assert "a fresh buying signal" not in page and "0 with" not in page, "a zero signal count shows"
+assert "buying signal" not in page.split("<footer>")[0] and "0 with" not in page, "a zero signal count shows"
 rows = {r["full_name"]: r for r in csv.DictReader(open(tmp / "csv/output/contacts_enriched.csv", newline="", encoding="utf-8"))}
 assert rows["Mia Stone"]["email_message"] == ("Hi Mia,\nYour own label bottles single casks.\n\nWe source Scotch casks.\n\n"
                                              "Shall I send three offers?\nBest,\nSam"), "a blank line between the email paragraphs"
@@ -106,6 +114,11 @@ assert "no fresh signal" not in page and "Every contact was checked." in page
 assert '<div class="clabel">Spirits buyer</div>' in page and '<div class="clabel">Decision-maker</div>' in page
 assert ">named contacts<" in page
 assert run("qa_deck.py", "deck.html").startswith("PASS")
+cfg = json.loads((tmp / "context/deck.json").read_text())     # no signal card: a sentence saying "no signal" is cut, never the teaser
+(tmp / "context/deck.json").write_text(json.dumps({**cfg, "footer_body": "No stale lists, fresh every week with buying signals."}))
+run("render_deck.py", "deck.html")
+assert "footer body is empty" in run("qa_deck.py", "deck.html")
+(tmp / "context/deck.json").write_text(json.dumps(cfg))
 
 write_signals(fresh=True)                                  # one signal renders as before
 run("build_output.py")
@@ -146,7 +159,8 @@ assert (f'<a class="cta-btn" href="{link}" target="_blank" rel="noopener">Open t
         '<a class="cta-btn cta-alt" href="https://calendar.google.com/calendar/appointments/') in page
 assert "Up front: 7 days free, no credit card, then from €95 a month, €239 with outreach." in page
 assert run("qa_deck.py", "deck.html").startswith("PASS")   # the footer teaser says "phone numbers", no call
-for ask in ("In a short call we walk you through the tool.", "Wir zeigen es dir im Termin.", "Let's book a Meeting."):
+for ask in ("In a short call we walk you through the tool.", "Wir zeigen es dir im Termin.", "Let's book a Meeting.",
+            "Im Erstgespräch zeigen wir mehr.", "Per Videocall."):
     (tmp / "context/deck.json").write_text(json.dumps({**cfg, "show_price": True, "footer_body": ask}))
     assert "footer body asks for or mentions a call" in run("qa_deck.py", "deck.html"), ask
 (tmp / "context/deck.json").write_text(json.dumps({**cfg, "show_price": True}))

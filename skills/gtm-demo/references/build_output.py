@@ -17,8 +17,8 @@ for c in contacts():
         "email": email, "email_status": c["email_status"] if kept else "",
         "scored_signals": json.dumps([sig] if sig else [], ensure_ascii=False), "why_they_fit": m["why_they_fit"],
         "email_subject": m["email_subject"] if kept else "",
-        "email_message": "\n\n".join(m[k] for k in ("email_p1", "email_p2", "email_p3")) if kept else "",
-        "linkedin_message": m["li_p1"] + "\n\n" + m["li_p2"]})
+        "email_message": "\n\n".join(m[k].strip() for k in ("email_p1", "email_p2", "email_p3")) if kept else "",
+        "linkedin_message": m["li_p1"].strip() + "\n\n" + m["li_p2"].strip()})
     deck.append({"group": "signal" if sig else "icp", "segment": c["segment"], "full_name": c["full_name"],
         "job_title": m["job_title"], "company_name": c["company_name"], "company_domain": c["company_domain"],
         "location": c["country"], "linkedin_url": c["linkedin_profile_url"], "email": email,

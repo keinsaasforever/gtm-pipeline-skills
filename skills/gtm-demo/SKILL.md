@@ -472,8 +472,10 @@ Every message must follow: **Hook → Bridge → Offer → Soft CTA**
 | Offer | What you provide, clearly stated | 1 sentence |
 | CTA | A yes/no question that offers something free for a one-word reply. Never a call | 1 sentence |
 
-**Total: 320–450 characters.** The greeting sits on its own line, then a blank line between paragraphs (the dashboard imports
-the joined draft as it stands, and its own drafts have those gaps). `build_output.py` adds the blank lines.
+**Total: 320–450 characters, blank lines included.** Layout: the greeting line, the hook on the next line, a blank line,
+bridge + offer, a blank line, the CTA with the sign-off on the line below it (LinkedIn: greeting + hook, a blank line,
+offer + CTA). Write each `p` field with single line breaks only; `build_output.py` puts the blank lines between `email_p1..3`
+and `li_p1`/`li_p2`, because the dashboard imports the joined draft as it stands.
 
 ### Quality Rules
 
