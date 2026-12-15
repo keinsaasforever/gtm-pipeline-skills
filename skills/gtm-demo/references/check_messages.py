@@ -60,7 +60,7 @@ for c in contacts():
         if not m["email_p3"].endswith("\n" + signoff): errs.append(f"{who}: sign-off != {signoff!r}")
         if len(m["email_subject"]) > 60: errs.append(f"{who}: subject > 60")
         hook, cta = m["email_p1"].split("\n", 1)[-1], m["email_p3"][: -len("\n" + signoff)]
-        body = len(hook) + 2 + len(m["email_p2"]) + 2 + len(cta)  # blank lines count: sanitize caps the joined text at 520
+        body = len(hook) + 2 + len(m["email_p2"]) + 2 + len(cta)  # blank lines count: sanitize caps the joined text at 530
         if not 320 <= body <= 450: errs.append(f"{who}: email body {body} not in 320-450")
         if li >= len(m["email_p1"]) + len(m["email_p2"]) + len(m["email_p3"]): errs.append(f"{who}: LinkedIn not shorter than email")
         if hook.strip() == li_hook.strip(): errs.append(f"{who}: LinkedIn hook copies the email hook")

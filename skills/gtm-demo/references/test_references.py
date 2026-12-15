@@ -82,8 +82,8 @@ msgs["https://www.linkedin.com/in/mia"]["why_they_fit"] = "Bottles single casks.
 assert "why_they_fit 220 > ~200" in run("check_messages.py")  # deck copy over its target: a warning
 write_messages("Hi Josh,")
 msgs = json.loads((tmp / "csv/intermediate/messages.json").read_text())   # the blank lines count against the caps
-msgs["https://www.linkedin.com/in/joshua"]["li_p2"] = "A" * (399 - len(msgs["https://www.linkedin.com/in/joshua"]["li_p1"]) - 1) + "?"
-mia = msgs["https://www.linkedin.com/in/mia"]
+josh, mia = msgs["https://www.linkedin.com/in/joshua"], msgs["https://www.linkedin.com/in/mia"]
+josh["li_p2"] = "A" * (399 - len(josh["li_p1"]) - 1) + "?"
 mia["email_p2"] = "W" * (449 - len(mia["email_p1"].split("\n", 1)[1]) - len(mia["email_p3"].split("\n")[0]) - 2)
 (tmp / "csv/intermediate/messages.json").write_text(json.dumps(msgs))
 out = run("check_messages.py")
@@ -107,7 +107,7 @@ page = (tmp / "deck.html").read_text()
 assert "buying signal" not in page.split("<footer>")[0] and "0 with" not in page, "a zero signal count shows"
 rows = {r["full_name"]: r for r in csv.DictReader(open(tmp / "csv/output/contacts_enriched.csv", newline="", encoding="utf-8"))}
 assert rows["Mia Stone"]["email_message"] == ("Hi Mia,\nYour own label bottles single casks.\n\nWe source Scotch casks.\n\n"
-                                             "Shall I send three offers?\nBest,\nSam"), "a blank line between the email paragraphs"
+                                             "Shall I send three offers?\n\nBest,\nSam"), "a blank line between the email paragraphs and before the sign-off"
 assert rows["Joshua Lane"]["linkedin_message"] == ("Hi Josh,\nYou bottle single casks under your own label.\n\n"
     "We source Scotch casks for US bottlers. Shall I send you three current offers?"), "a blank line between the LinkedIn paragraphs"
 assert "no fresh signal" not in page and "Every contact was checked." in page
