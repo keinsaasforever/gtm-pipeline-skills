@@ -23,6 +23,9 @@ zero = re.search(r"\b(?:0|zero|null)\b[^.!?\d\n]{0,40}signal", visible, re.I)
 check(not zero, f"zero signal count shown: {zero and zero.group()!r}")
 vendor = re.search(r"\b(kitt|trykitt|fullenrich|bettercontact|phantombuster|pipe0|parallel\.ai|firecrawl|apollo|crustdata|amplemarket|clay)\b", visible, re.I)
 check(not vendor, f"provider name visible: {vendor and vendor.group()}")
+phone = re.search(r"\b(?:tel|telefon|phone|mobil|mobile)\b[.:]*\s*[+(]?\d[\d ()/-]{5,}", visible, re.I)
+check(not phone and 'href="tel:' not in page, f"phone number on the deck: {phone and phone.group()!r}")
+check(not re.search("phone|telefon", cfg["stat4"]["label"], re.I), "phone numbers as a headline number")
 # keyed by person: a company can have several cards
 by_dom = {(d["company_domain"], d["full_name"]): d for d in data}
 mails = []
@@ -87,6 +90,7 @@ check(m is not None, "embedded CSV missing")
 if m:
     rows = list(csv.DictReader(io.StringIO(json.loads(m.group(1)))))
     check(len(rows) == len(cards), f"embedded CSV rows {len(rows)} != cards {len(cards)}")
+    check(not re.search("phone|telefon|mobil", " ".join(rows[0] if rows else []), re.I), "a phone column in the CSV")
     check(rows == list(csv.DictReader(open("csv/output/contacts_enriched.csv", newline="", encoding="utf-8"))), "embedded CSV != csv/output file")
 print("PASS" if not fails else "FAIL\n  " + "\n  ".join(fails))
 sys.exit(1 if fails else 0)

@@ -15,7 +15,7 @@ LABELS = {
                eyebrow="Lead-Stichprobe", disclaimer="Das ist keine Produktdemo, sondern eine Stichprobe: Leads nach deinen Kriterien, gefunden von der Engine hinter unserem Sales Agent.",
                download="CSV herunterladen", expand="Alle aufklappen", collapse="Alle zuklappen", signup="Kostenlos starten",
                open_list="Liste im Sales Agent öffnen", price="7 Tage gratis testen, danach €299 im Monat, monatlich kündbar",
-               card_open="Ansprechpartner & Nachricht", card_close="Zuklappen",
+               card_open="Ansprechpartner", card_close="Zuklappen",
                months=["Jan.", "Feb.", "März", "Apr.", "Mai", "Juni", "Juli", "Aug.", "Sept.", "Okt.", "Nov.", "Dez."]),
     "en": dict(signal="Buying signal", fit="Why they fit", contact="Decision-maker", subject="Subject", draft="Draft message",
                verified="verified", likely="likely valid", published="published on their website", on_request="Email on request",
@@ -25,7 +25,7 @@ LABELS = {
                eyebrow="Lead sample", disclaimer="This is not a product demo but a sample: leads that fit your criteria, found by the engine behind our Sales Agent.",
                download="Download CSV", expand="Expand all", collapse="Collapse all", signup="Start free",
                open_list="Open the list in Sales Agent", price="Free for 7 days, then €299 a month, cancel monthly",
-               card_open="Contact & message", card_close="Close",
+               card_open="Contact", card_close="Close",
                months=["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]),
 }
 L = LABELS[cfg["lang"]]
