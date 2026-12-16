@@ -8,6 +8,15 @@ cfg, msgs, sigs = deck_config(), messages(), signals()
 # a job change is known to the month only: show YYYY-MM (the signal keeps YYYY-MM-01 for sanitize's freshness check)
 shown_date = lambda sig: sig.get("date", "")[:7] if sig.get("type") == "job_change" else sig.get("date", "")
 titles = {s["key"]: s["title"] for s in cfg["segments"]}
+
+
+def email_message(m, signoff):
+    p3 = m["email_p3"]
+    if p3.endswith("\n" + signoff):  # a blank line before the sign-off too, as the dashboard composer writes it
+        p3 = p3[: -len(signoff) - 1].rstrip() + "\n\n" + signoff
+    return "\n\n".join(p.strip() for p in (m["email_p1"], m["email_p2"], p3))
+
+
 rows, deck = [], []
 for c in contacts():
     m, sig, kept = msgs[c["linkedin_profile_url"]], sigs.get(c["company_domain"]), has_address(c)
@@ -17,8 +26,8 @@ for c in contacts():
         "email": email, "email_status": c["email_status"] if kept else "",
         "scored_signals": json.dumps([sig] if sig else [], ensure_ascii=False), "why_they_fit": m["why_they_fit"],
         "email_subject": m["email_subject"] if kept else "",
-        "email_message": "\n".join(m[k] for k in ("email_p1", "email_p2", "email_p3")) if kept else "",
-        "linkedin_message": m["li_p1"] + "\n" + m["li_p2"]})
+        "email_message": email_message(m, cfg["signoff"][m["lang"].lower()]) if kept else "",
+        "linkedin_message": m["li_p1"].strip() + "\n\n" + m["li_p2"].strip()})
     deck.append({"group": "signal" if sig else "icp", "segment": c["segment"], "full_name": c["full_name"],
         "job_title": m["job_title"], "company_name": c["company_name"], "company_domain": c["company_domain"],
         "location": c["country"], "linkedin_url": c["linkedin_profile_url"], "email": email,
@@ -28,9 +37,9 @@ for c in contacts():
         "signal_source_label": (sig or {}).get("source_url", "").split("/")[2].removeprefix("www.") if sig else "",
         "contact_label": m.get("contact_label", ""), "cta_variant": m["cta_variant"], "lang": m["lang"].upper(), "email_subject": m["email_subject"] if kept else "",
         **{k: (m[k] if kept else "") for k in ("email_p1", "email_p2", "email_p3")}, "li_p1": m["li_p1"], "li_p2": m["li_p2"]})
-# email_limit covers greeting + sign-off; the body itself is held to 450 by check_messages.py.
+# email_limit covers greeting + sign-off + the blank lines; the body itself is held to 450 by check_messages.py.
 # drop_empty=False: the columns are fixed below, and a deck where no card keeps an address still has an email column
-clean, report = sanitize_rows(rows, email_policy="standard", require_email=False, max_signal_age_days=60, email_limit=520,
+clean, report = sanitize_rows(rows, email_policy="standard", require_email=False, max_signal_age_days=60, email_limit=530,
                               drop_empty=False)
 out = []
 for r in clean:

@@ -472,7 +472,11 @@ Every message must follow: **Hook → Bridge → Offer → Soft CTA**
 | Offer | What you provide, clearly stated | 1 sentence |
 | CTA | A yes/no question that offers something free for a one-word reply. Never a call | 1 sentence |
 
-**Total: 320–450 characters.** No blank line after greeting. Paragraphs separated by single line break.
+**Total: 320–450 characters, blank lines included.** Layout: the greeting line, the hook on the next line, a blank line,
+bridge + offer, a blank line, the CTA, a blank line, the sign-off (LinkedIn: greeting + hook, a blank line, offer + CTA).
+Write each `p` field with single line breaks only (`email_p3` = "CTA\nsign-off"); `build_output.py` puts the blank lines
+between `email_p1..3`, before the sign-off and between `li_p1`/`li_p2`, because the dashboard imports the joined draft
+as it stands and its composer writes the same gaps.
 
 ### Quality Rules
 
@@ -624,8 +628,8 @@ result to `csv/output/`.
      second button, and no sign-up button competes with them (Paul 2026-12-12). The link appears nowhere else
      (not as text, not in meta, not in the cover email), and you never print or copy it: the renderer
      reads the file. Without the file the deck keeps both buttons above. `"show_price": true` in
-     `deck.json` adds one price line under the buttons ("7 Tage gratis testen, danach €299 im Monat,
-     monatlich kündbar"); leave it out unless whoever built the workspace sets it.
+     `deck.json` adds one note under the buttons ("Vorab: 7 Tage gratis testen ohne Kreditkarte, danach ab 95€ im
+     Monat, 239€ mit Outreach."; Paul 2026-12-15); leave it out unless whoever built the workspace sets it.
    - **`{{CSV_DATA}}`**: embed the sanitized `csv/output/` rows as an escaped JS string (`\r\n`
      line endings; quote any field containing a comma) so the Download button emits a real CSV
      offline — no server. Set `{{CSV_FILENAME}}` to `{client-slug}_prospects.csv`.
@@ -641,9 +645,14 @@ result to `csv/output/`.
    - **A lead sample, not the product demo** (Paul, 2026-11-23). `render_deck.py` adds a fixed line under the
      hero intro (the deck is a sample of leads by their criteria from the engine behind the Sales Agent, not a
      product demo) and the eyebrow reads "Lead-Stichprobe" / "Lead sample"; never write that line yourself.
-     The product demo is the call: `{{FOOTER_BODY}}` keeps what the call covers and adds, in one clause, that
-     we walk them through the tool ("führen wir dich durch das Tool und zeigen dir, wie …" / "we walk you
-     through the tool and show you how …"). Don't turn the footer into a product-demo pitch.
+     **The footer body is a teaser, never a call ask** (Paul 2026-12-15). `{{FOOTER_BODY}}` stays written per demo,
+     fit to this requester's context and list, never hardcoded: 1–2 short sentences (Du-form in German) on what the
+     Sales Agent adds to a list like this one: the list tuned closer to what they want, fresh every week with
+     buying signals, phone numbers and more, and, if they want, outreach by email and LinkedIn. It never asks for
+     or mentions a call or a meeting: the buttons under it carry that. Paul's example, to learn the register from,
+     not to copy: "Diese Listen, nur noch besser auf deine Wünsche abgestimmt. Jede Woche frisch mit Kaufsignalen,
+     Telefonnummern etc. Wenn du willst mit Outreach über E-Mail und LinkedIn." Don't turn it into a feature
+     list or a product-demo pitch.
    - **Zero signals never show** (Paul, 2026-10-09). No "0 with a fresh buying signal" tile, and no
      hero, method-note, footer or segment line that states a zero or "no signal" count. A count of 1
      or more shows as usual. `render_deck.py` drops the tile, the zero count in a segment's meta line
@@ -685,7 +694,7 @@ formal-address forms in the deck's own copy (the drafts follow the message promp
 contain no full date (`2026-07-07`, `07.07.2026`, `7. Juli 2026`, `July 7, 2026`) and no month
 followed by a year; a hit means a stale event slipped in, so rewrite that sentence from timeless
 fit facts. **Hero is tight** — `{{HERO_HEADLINE}}` ≤ ~7 words and `{{HERO_INTRO}}` ≤ 2
-sentences with no pipeline/sourcing detail. **The hero carries the lead-sample disclaimer** and the footer body mentions the tool. **No zero signal count** ("0 … signal") in the visible text.
+sentences with no pipeline/sourcing detail. **The hero carries the lead-sample disclaimer** and the footer body asks for or mentions no call (call, Anruf, Termin, Gespräch, meeting). **No zero signal count** ("0 … signal") in the visible text.
 Also assert the deck's plumbing survived templating: the
 **Download-CSV button** (`id="dl"`) with a non-empty `CSV` string, the **footer CTA** (`.cta-btn`),
 and the Expand-all toggle (`id="toggle"`) are all present, and the embedded CSV row count == card

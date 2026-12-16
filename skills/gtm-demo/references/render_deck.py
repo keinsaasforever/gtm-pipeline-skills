@@ -14,7 +14,7 @@ LABELS = {
                stat1="Entscheider", stat1_named="Ansprechpartner", stat2="mit aktuellem Kaufsignal", stat3="geprüfte E-Mail-Adressen", stat3_all="E-Mail-Adressen",
                eyebrow="Lead-Stichprobe", disclaimer="Das ist keine Produktdemo, sondern eine Stichprobe: Leads nach deinen Kriterien, gefunden von der Engine hinter unserem Sales Agent.",
                download="CSV herunterladen", expand="Alle aufklappen", collapse="Alle zuklappen", signup="Kostenlos starten",
-               open_list="Liste im Sales Agent öffnen", price="7 Tage gratis testen, danach €299 im Monat, monatlich kündbar",
+               open_list="Liste im Sales Agent öffnen", price="Vorab: 7 Tage gratis testen ohne Kreditkarte, danach ab 95€ im Monat, 239€ mit Outreach.",
                card_open="Ansprechpartner", card_close="Zuklappen",
                months=["Jan.", "Feb.", "März", "Apr.", "Mai", "Juni", "Juli", "Aug.", "Sept.", "Okt.", "Nov.", "Dez."]),
     "en": dict(signal="Buying signal", fit="Why they fit", contact="Decision-maker", subject="Subject", draft="Draft message",
@@ -24,7 +24,7 @@ LABELS = {
                stat1="decision-makers", stat1_named="named contacts", stat2="with a fresh buying signal", stat3="checked email addresses", stat3_all="email addresses",
                eyebrow="Lead sample", disclaimer="This is not a product demo but a sample: leads that fit your criteria, found by the engine behind our Sales Agent.",
                download="Download CSV", expand="Expand all", collapse="Collapse all", signup="Start free",
-               open_list="Open the list in Sales Agent", price="Free for 7 days, then €299 a month, cancel monthly",
+               open_list="Open the list in Sales Agent", price="Up front: 7 days free, no credit card, then from €95 a month, €239 with outreach.",
                card_open="Contact", card_close="Close",
                months=["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]),
 }

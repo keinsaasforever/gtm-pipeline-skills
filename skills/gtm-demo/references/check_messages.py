@@ -47,7 +47,7 @@ for c in contacts():
     if lang == "de" and reg == "sie" and INFORMAL.search(text): errs.append(f"{who}: informal '{INFORMAL.search(text).group()}' in a Sie draft")
     if lang == "de" and reg == "du" and FORMAL.search(text): errs.append(f"{who}: formal '{FORMAL.search(text).group()}' in a Du draft")
     if (fit := len(m.get("why_they_fit", ""))) > 200: warns.append(f"{who}: why_they_fit {fit} > ~200")
-    li = len(m["li_p1"]) + 1 + len(m["li_p2"])
+    li = len(m["li_p1"]) + 2 + len(m["li_p2"])  # the blank line between the paragraphs counts, sanitize caps the joined text
     if li > 400: errs.append(f"{who}: LinkedIn {li} > 400")
     li_cta = re.split(r"(?<=[.?])\s+", m["li_p2"].strip())[-1]
     if not li_cta.endswith("?"): errs.append(f"{who}: LinkedIn CTA is not a question")
@@ -60,7 +60,7 @@ for c in contacts():
         if not m["email_p3"].endswith("\n" + signoff): errs.append(f"{who}: sign-off != {signoff!r}")
         if len(m["email_subject"]) > 60: errs.append(f"{who}: subject > 60")
         hook, cta = m["email_p1"].split("\n", 1)[-1], m["email_p3"][: -len("\n" + signoff)]
-        body = len(hook) + 1 + len(m["email_p2"]) + 1 + len(cta)
+        body = len(hook) + 2 + len(m["email_p2"]) + 2 + len(cta)  # blank lines count: sanitize caps the joined text at 530
         if not 320 <= body <= 450: errs.append(f"{who}: email body {body} not in 320-450")
         if li >= len(m["email_p1"]) + len(m["email_p2"]) + len(m["email_p3"]): errs.append(f"{who}: LinkedIn not shorter than email")
         if hook.strip() == li_hook.strip(): errs.append(f"{who}: LinkedIn hook copies the email hook")

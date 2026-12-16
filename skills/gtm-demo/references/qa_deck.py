@@ -69,7 +69,10 @@ hero = re.search(r"<h1[^>]*>(.*?)</h1>", page, re.S)
 check(hero and len(html.unescape(re.sub(r"<[^>]+>", "", hero.group(1))).split()) <= 7, "hero headline > 7 words")
 check(cfg["hero_intro"].count(". ") <= 1, "hero intro > 2 sentences")
 check('class="disclaimer"' in page, "hero lead-sample disclaimer missing")
-check("tool" in cfg["footer_body"].lower(), "footer body never says the call walks them through the tool")
+call = re.search(r"\b(?:\w*gespräch|\w*call|anruf|termin|meeting)\w*", cfg["footer_body"], re.I)  # the buttons carry the call; not "telefon"
+check(not call, f"footer body asks for or mentions a call: {call and call.group()!r}")
+foot = re.search(r"</h2>\s*<p>(.*?)</p>", page[page.rindex("<footer"):], re.S)  # render_deck drops a sentence with "no ... signal"
+check(foot and foot.group(1).strip(), "footer body is empty after rendering")
 check('id="dl"' in page and 'id="toggle"' in page and 'class="cta-btn' in page, "plumbing missing (dl / toggle / cta-btn)")
 link, book = demo_link(), "https://calendar.google.com/calendar/appointments/"
 main = re.search(r'<a class="cta-btn" href="([^"]*)"', page)
