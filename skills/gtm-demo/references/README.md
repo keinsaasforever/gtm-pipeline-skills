@@ -55,8 +55,8 @@ Both CTA variants are yes/no questions offering something free (`A` and `B` offe
 ```
 The booking link is fixed in `render_deck.py` (keinsaas's, always). Labels exist for `de` and `en`.
 **`deck/link.txt`** (optional, one line): the requester's own workspace link (`https://sales.keinsaas.com/open/<token>`).
-With it the main button opens that workspace and the booking becomes the outlined second, with no free start;
-`qa_deck.py` checks its shape and that it appears exactly once, as the main button. Never print it. The env var
+With it the main button and the hero note's button open that workspace and the booking becomes the outlined second,
+with no trial start; `qa_deck.py` checks its shape and that it appears exactly twice, as those two buttons. Never print it. The env var
 `SALES_AGENT_ORIGIN` (default `https://sales.keinsaas.com`) changes the link's origin, only for a test on a preview.
 **Zero signals never show:** a segment without a signal card drops the signal count from its meta line; with no
 signal card in the whole deck, `render_deck.py` also leaves out the signal stat tile and any sentence in the hero,

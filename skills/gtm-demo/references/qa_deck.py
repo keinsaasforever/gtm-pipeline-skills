@@ -26,6 +26,11 @@ check(not vendor, f"provider name visible: {vendor and vendor.group()}")
 phone = re.search(r"\b(?:tel|telefon|phone|mobil|mobile)\b[.:]*\s*[+(]?\d[\d ()/-]{5,}", visible, re.I)
 check(not phone and 'href="tel:' not in page, f"phone number on the deck: {phone and phone.group()!r}")
 check(not re.search("phone|telefon", cfg["stat4"]["label"], re.I), "phone numbers as a headline number")
+# the deck's own copy never sounds cheap (Paul 2026-12-18); the drafts' free offers are theirs, so only deck.json's copy
+own_copy = " ".join([cfg.get(k, "") for k in ("hero_headline", "hero_intro", "approach_signal", "approach_icp", "method_note",
+                     "footer_headline", "footer_body", "cta_label")] + [s.get("intro", "") for s in cfg["segments"]] + [cfg["stat4"]["label"]])
+cheap = re.search(r"\b(?:gratis|kostenlos\w*|kostenfrei\w*|free)\b", own_copy, re.I)
+check(not cheap, f"'free' wording in the deck's own copy: {cheap and cheap.group()!r}")
 # keyed by person: a company can have several cards
 by_dom = {(d["company_domain"], d["full_name"]): d for d in data}
 mails = []
@@ -77,15 +82,18 @@ check('id="dl"' in page and 'id="toggle"' in page and 'class="cta-btn' in page, 
 link, book = demo_link(), "https://calendar.google.com/calendar/appointments/"
 main = re.search(r'<a class="cta-btn" href="([^"]*)"', page)
 alt = re.search(r'<a class="cta-btn cta-alt" href="([^"]*)"', page)
+hero_btn = re.findall(r'<a class="cta-btn cta-hero" href="([^"]*)"', page)
 if link:  # the requester's own workspace is the main button, the booking the second, and no sign-up beside them
     check(main and main.group(1) == link, "the main button is not deck/link.txt's link")
+    check(hero_btn == [link], "the hero note's button is not deck/link.txt's link")
     check(alt and alt.group(1).startswith(book), "the second button is not the booking")
     check("sales.keinsaas.com/signup" not in page, "a sign-up button beside the workspace link")
 else:
     check(main and main.group(1).startswith(book), "the booking button is missing")
-    check(alt and "sales.keinsaas.com/signup" in alt.group(1), "the free-start button (/signup) is missing")
+    check(alt and "sales.keinsaas.com/signup" in alt.group(1), "the trial-start button (/signup) is missing")
+    check(not hero_btn, "a hero button without deck/link.txt")
 hosts = {"sales.keinsaas.com", ORIGIN.split("://", 1)[-1]}  # bare text counts too, and the live host on a preview test
-check(sum(page.count(h + "/open/") for h in hosts) == (1 if link else 0), "a workspace link more than once, or without deck/link.txt")
+check(sum(page.count(h + "/open/") for h in hosts) == (2 if link else 0), "a workspace link beyond the hero and footer buttons, or without deck/link.txt")
 check(page.count(book) == 1, "the booking link more than once")
 check(('<p class="cta-price">' in page) == bool(cfg.get("show_price")), "price line and show_price disagree")
 m = re.search(r'const CSV = ("(?:[^"\\]|\\.)*");', page, re.S)
