@@ -165,6 +165,9 @@ for ask in ("In a short call we walk you through the tool.", "Wir zeigen es dir 
             "Im Erstgespräch zeigen wir mehr.", "Per Videocall."):
     (tmp / "context/deck.json").write_text(json.dumps({**cfg, "show_price": True, "footer_body": ask}))
     assert "footer body asks for or mentions a call" in run("qa_deck.py", "deck.html"), ask
+for cheap in ({"cta_label": "Kostenloses Erstgespräch buchen"}, {"hero_intro": "Start free today."}):
+    (tmp / "context/deck.json").write_text(json.dumps({**cfg, "show_price": True, **cheap}))
+    assert "'free' wording in the deck's own copy" in run("qa_deck.py", "deck.html"), cheap
 (tmp / "context/deck.json").write_text(json.dumps({**cfg, "show_price": True}))
 (tmp / "bad.html").write_text(page.replace("</footer>", f'<p>{link.removeprefix("https://")}</p></footer>'))
 assert "a workspace link beyond the hero and footer buttons" in run("qa_deck.py", "bad.html")   # also as bare text

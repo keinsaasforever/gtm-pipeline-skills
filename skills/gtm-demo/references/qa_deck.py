@@ -26,6 +26,11 @@ check(not vendor, f"provider name visible: {vendor and vendor.group()}")
 phone = re.search(r"\b(?:tel|telefon|phone|mobil|mobile)\b[.:]*\s*[+(]?\d[\d ()/-]{5,}", visible, re.I)
 check(not phone and 'href="tel:' not in page, f"phone number on the deck: {phone and phone.group()!r}")
 check(not re.search("phone|telefon", cfg["stat4"]["label"], re.I), "phone numbers as a headline number")
+# the deck's own copy never sounds cheap (Paul 2026-12-18); the drafts' free offers are theirs, so only deck.json's copy
+own_copy = " ".join([cfg.get(k, "") for k in ("hero_headline", "hero_intro", "approach_signal", "approach_icp", "method_note",
+                     "footer_headline", "footer_body", "cta_label")] + [s.get("intro", "") for s in cfg["segments"]] + [cfg["stat4"]["label"]])
+cheap = re.search(r"\b(?:gratis|kostenlos\w*|kostenfrei\w*|free)\b", own_copy, re.I)
+check(not cheap, f"'free' wording in the deck's own copy: {cheap and cheap.group()!r}")
 # keyed by person: a company can have several cards
 by_dom = {(d["company_domain"], d["full_name"]): d for d in data}
 mails = []

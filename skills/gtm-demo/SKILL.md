@@ -700,7 +700,7 @@ formal-address forms in the deck's own copy (the drafts follow the message promp
 contain no full date (`2026-07-07`, `07.07.2026`, `7. Juli 2026`, `July 7, 2026`) and no month
 followed by a year; a hit means a stale event slipped in, so rewrite that sentence from timeless
 fit facts. **Hero is tight** — `{{HERO_HEADLINE}}` ≤ ~7 words and `{{HERO_INTRO}}` ≤ 2
-sentences with no pipeline/sourcing detail. **The hero carries the lead-sample disclaimer** and the footer body asks for or mentions no call (call, Anruf, Termin, Gespräch, meeting). **No zero signal count** ("0 … signal") in the visible text.
+sentences with no pipeline/sourcing detail. **The hero carries the lead-sample disclaimer** and the footer body asks for or mentions no call (call, Anruf, Termin, Gespräch, meeting). **No "gratis", "kostenlos" or "free"** in `deck.json`'s copy (the drafts' free offers are exempt). **No zero signal count** ("0 … signal") in the visible text.
 Also assert the deck's plumbing survived templating: the
 **Download-CSV button** (`id="dl"`) with a non-empty `CSV` string, the **footer CTA** (`.cta-btn`),
 and the Expand-all toggle (`id="toggle"`) are all present, and the embedded CSV row count == card
