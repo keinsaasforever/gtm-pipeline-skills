@@ -617,19 +617,25 @@ result to `csv/output/`.
      page (the deck is a keinsaas pitch to the prospect, never the prospect's own demo link):
      https://calendar.google.com/calendar/appointments/schedules/AcZssZ3GtDafshGBFMT8j6ThW0mQ3wjSpKod2bJpu0KqktYZ7Mr-tcPQdHZ6bmN7EyIxqQ2Ln-AwLtZX
      (Paul 2026-11-20: the booking page for first Sales Agent calls). Beside it, outlined, the
-     **free start** (`.cta-alt`, `{{ALT_URL}}`): "Kostenlos starten" / "Start free" →
+     **trial start** (`.cta-alt`, `{{ALT_URL}}`): "Jetzt 7 Tage testen" / "Try it for 7 days" →
      https://sales.keinsaas.com/signup?ref=demo, so a prospect who likes the demo can start without a
      call (Paul 2026-11-18/20). `render_deck.py` fills both. These elements are the grafted-in pieces;
      the rest is the standard combined-deck look.
+   - **The look follows the Sales Agent's own UI** (Paul 2026-12-18: premium, calm). Dark hero and footer, light
+     list. Buttons on dark are a solid white pill (main) and an outlined pill (second), never a gradient, glow or
+     shadow. Status reads as a coloured dot with its word (the Signal / ICP-Fit tags, the address badge), never a
+     filled chip. No "gratis", "kostenlos" or "free" in the deck's own copy, no highlighted badges.
    - **The requester's own workspace (optional).** When someone built the requester a Sales Agent
      workspace and wrote its personal link to `deck/link.txt` (one line,
      `https://sales.keinsaas.com/open/<token>`, which asks for a code), that link is the main button:
      "Liste im Sales Agent öffnen" / "Open the list in Sales Agent". The booking becomes the outlined
-     second button, and no sign-up button competes with them (Paul 2026-12-12). The link appears nowhere else
-     (not as text, not in meta, not in the cover email), and you never print or copy it: the renderer
-     reads the file. Without the file the deck keeps both buttons above. `"show_price": true` in
-     `deck.json` adds one note under the buttons ("Vorab: 7 Tage gratis testen ohne Kreditkarte, danach ab 95€ im
-     Monat, 239€ mit Outreach."; Paul 2026-12-15); leave it out unless whoever built the workspace sets it.
+     second button, and no sign-up button competes with them (Paul 2026-12-12). The hero's lead-sample note
+     carries the same link as its button, "Im Sales Agent öffnen" / "Open in Sales Agent" (Paul 2026-12-18).
+     The link appears nowhere else (not as text, not in meta, not in the cover email), and you never print or
+     copy it: the renderer reads the file. Without the file the deck keeps both footer buttons above and the
+     hero note has no button. `"show_price": true` in `deck.json` adds one note under the buttons ("Vorab: 7 Tage
+     unverbindlich testen (ohne Kreditkarte), danach ab 95€ im Monat, 239€ mit Outreach."; Paul 2026-12-18); set it
+     on a deck that was sent and waits for an answer, otherwise leave it out unless whoever built the workspace sets it.
    - **`{{CSV_DATA}}`**: embed the sanitized `csv/output/` rows as an escaped JS string (`\r\n`
      line endings; quote any field containing a comma) so the Download button emits a real CSV
      offline — no server. Set `{{CSV_FILENAME}}` to `{client-slug}_prospects.csv`.
@@ -698,8 +704,9 @@ sentences with no pipeline/sourcing detail. **The hero carries the lead-sample d
 Also assert the deck's plumbing survived templating: the
 **Download-CSV button** (`id="dl"`) with a non-empty `CSV` string, the **footer CTA** (`.cta-btn`),
 and the Expand-all toggle (`id="toggle"`) are all present, and the embedded CSV row count == card
-count. **The buttons:** the booking link exactly once. Without `deck/link.txt` it is the main button and the free
-start the second; with the file, that link exactly once as the main button, the booking the second and no sign-up.
+count. **The buttons:** the booking link exactly once. Without `deck/link.txt` it is the main button and the trial
+start the second, and the hero has no button; with the file, that link exactly twice, as the hero note's button and
+the main button, the booking the second and no sign-up.
 The price line exactly when `show_price` is set.
 
 ### Output CSV Columns (post-sanitize; empty/internal columns auto-dropped)

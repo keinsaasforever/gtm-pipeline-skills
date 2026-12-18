@@ -4,9 +4,9 @@
   Look: "combined deck" (signal-first + ICP-first segments, approach blocks,
   hot/fit signals with source links, deliverability badges, A/B-CTA chips, expand-all).
   Plus the two grafted-in elements: a Download-CSV button (.dl, in the list bar) and a
-  big footer call-to-action button (.cta-btn -> booking link) and beside it the free start (.cta-alt -> /signup);
+  big footer call-to-action button (.cta-btn -> booking link) and beside it the trial start (.cta-alt -> /signup);
   when deck/link.txt holds the requester's own workspace link, that link is the main button and the booking the
-  outlined second. Under them the price line when show_price is set.
+  outlined second, and the hero note carries the same link as its button. Under them the price line when show_price is set.
 
   Fill every {{TOKEN}}. Drive it from the SANITIZED csv/output/ + context/ files.
   Do NOT hand-copy a prior client's copy — regenerate hooks/messages per contact.
@@ -37,7 +37,8 @@ header .wrap{display:flex;justify-content:space-between;align-items:center}
 .eyebrow{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--blue-bright);margin-bottom:18px}
 .hero h1{font-family:var(--fh);font-weight:400;font-size:44px;line-height:1.06;letter-spacing:-.015em;max-width:26ch}
 .hero p{color:rgba(255,255,255,.72);font-size:17px;max-width:74ch;margin-top:18px}
-.hero p.disclaimer{display:inline-block;font-size:14px;color:#fde68a;border:1px solid #facc15;background:rgba(250,204,21,.08);border-radius:8px;padding:8px 14px;margin-top:16px}
+.hero-note{display:flex;align-items:center;flex-wrap:wrap;gap:14px 24px;width:fit-content;max-width:100%;margin-top:22px;padding:14px 16px 14px 18px;border:1px solid rgba(255,255,255,.12);border-radius:12px;background:rgba(255,255,255,.04)}
+.hero p.disclaimer{flex:1 1 300px;max-width:62ch;margin:0;font-size:14px;color:rgba(255,255,255,.72)}
 .stats{display:flex;gap:42px;margin-top:34px;flex-wrap:wrap}
 .stats .s .n{font-family:var(--fh);font-size:36px;color:var(--white);line-height:1}
 .stats .s .n .accent{color:var(--blue-bright)}
@@ -71,9 +72,10 @@ main{padding:36px 0 16px}
 .lead-domain{color:var(--blue);font-size:13px;text-decoration:none}
 .lead-tags{display:flex;gap:7px;flex-wrap:wrap}
 .tag{font-size:11.5px;font-weight:600;background:var(--grey);color:#444;border-radius:20px;padding:4px 11px}
-.tag-sig{background:var(--hot);color:#fff}
-.tag-icp{background:var(--blue);color:#fff}
-.tag-lang{background:var(--black);color:#fff}
+/* Status as a dot with its word, never a filled chip (the dashboard's look) */
+.tag-sig,.tag-icp{background:none;padding-left:2px}
+.tag-sig::before,.tag-icp::before,.est::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px;background:var(--hot)}
+.tag-icp::before{background:var(--fit)}
 .signal{margin:16px 0;border-radius:10px;padding:12px 15px;border-left:3px solid var(--muted);background:var(--grey)}
 .signal.sig-hot{border-left-color:var(--hot);background:#fff2f3}
 .signal.sig-fit{border-left-color:var(--fit);background:#f4f3ff}
@@ -87,8 +89,9 @@ main{padding:36px 0 16px}
 .clabel{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--blue);margin-bottom:5px}
 .cname{font-size:14.5px}.cname .ctitle{color:var(--muted)}
 .clinks{font-size:13px;margin-top:4px}.clinks a{color:var(--blue);text-decoration:none}.cmail{color:#333}
-.est{font-size:10.5px;font-weight:700;border-radius:20px;padding:2px 8px;margin-left:4px}
-.est-ok{background:#e6f7ee;color:#0a7a45}.est-warn{background:#fff4e0;color:#a86400}.est-pub{background:#e8eaf0;color:#454b5a}
+.est{font-size:12px;font-weight:600;color:#555;margin-left:6px}
+.est::before{background:#9aa0ab}
+.est-ok::before{background:#16a34a}
 .msg{margin-top:14px;border:1px dashed var(--border);border-radius:10px;padding:13px 16px;background:#fff}
 .msglabel{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:9px}
 .cta-chip{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:none;color:var(--blue);background:#f4f3ff;border:1px solid #ddd8ff;border-radius:20px;padding:2px 9px;margin-left:6px;vertical-align:middle}
@@ -104,22 +107,15 @@ main{padding:36px 0 16px}
 footer{background:var(--black);color:var(--white);padding:46px 0;margin-top:24px}
 footer h2{font-family:var(--fh);font-weight:400;font-size:34px}
 footer p{color:rgba(255,255,255,.7);margin-top:12px;max-width:70ch}
-/* Metallic CTA: 3-stop vertical gradient (bright top -> base -> dark bottom) reads as a
-   curved reflective surface; inset top highlight = specular sheen, inset bottom shadow = depth,
-   outer glow lifts it off the footer. Shades derive from --blue via color-mix, so recolouring
-   the brand accent restyles the whole button (matters on the white-label branch). */
-.cta-btn{display:inline-block;margin-top:26px;color:#fff;font-family:var(--fb);font-weight:800;font-size:16px;letter-spacing:-.01em;text-decoration:none;padding:15px 32px;border-radius:12px;
-  background:linear-gradient(180deg,color-mix(in srgb,var(--blue) 68%,#fff) 0%,var(--blue) 46%,color-mix(in srgb,var(--blue) 78%,#000) 100%);
-  border:1px solid color-mix(in srgb,var(--blue) 60%,#000);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -2px 6px rgba(0,0,0,.32),0 6px 18px color-mix(in srgb,var(--blue) 40%,transparent);
-  text-shadow:0 1px 1px rgba(0,0,0,.35);transition:filter .12s ease,box-shadow .12s ease,transform .12s ease}
-.cta-btn:hover{filter:brightness(1.08);transform:translateY(-1px);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 6px rgba(0,0,0,.32),0 9px 24px color-mix(in srgb,var(--blue) 50%,transparent)}
-.cta-btn:active{transform:translateY(1px);box-shadow:inset 0 2px 5px rgba(0,0,0,.4)}
-/* The second button (Paul 2026-11-18/20, 2026-12-12): same size, outlined, so the first stays the main ask. */
-.cta-row{display:flex;flex-wrap:wrap;column-gap:12px}
-.cta-alt{background:transparent;border:1px solid rgba(255,255,255,.55);box-shadow:none;text-shadow:none}
-.cta-alt:hover{background:rgba(255,255,255,.08);box-shadow:none}
-.cta-price{font-size:13px;margin-top:14px}
+/* Buttons on dark: keinsaas.com's solid white pill, no gradient or glow (Paul 2026-12-18). The second button
+   (Paul 2026-11-18/20, 2026-12-12): same size, outlined, so the first stays the main ask. */
+.cta-btn{display:inline-block;font-family:var(--fb);font-weight:600;font-size:15px;line-height:1.2;color:var(--black);background:#fff;border:1px solid #fff;border-radius:999px;padding:12px 22px;text-decoration:none;white-space:nowrap;transition:background .15s ease,border-color .15s ease}
+.cta-btn:hover{background:rgba(255,255,255,.86)}
+.cta-btn:focus-visible{outline:2px solid var(--blue-bright);outline-offset:2px}
+.cta-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.cta-alt{color:#fff;background:transparent;border-color:rgba(255,255,255,.22)}
+.cta-alt:hover{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.4)}
+footer p.cta-price{font-size:13px;color:rgba(255,255,255,.55);margin-top:16px;max-width:none}
 .foot-meta{font-size:12px;color:rgba(255,255,255,.4);margin-top:30px}
 @media(max-width:720px){.hero h1{font-size:31px}.stats{gap:24px}}
 @media print{body{background:#fff}.lead{break-inside:avoid;box-shadow:none}header,.hero,footer{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
@@ -134,8 +130,11 @@ footer p{color:rgba(255,255,255,.7);margin-top:12px;max-width:70ch}
        were sourced. Intrigue, do not overwhelm with technical detail. -->
   <h1>{{HERO_HEADLINE}}</h1>
   <p>{{HERO_INTRO}}</p>
-  <!-- Fixed per language (render_deck.py): the deck is a lead sample, not the product demo; the call is. -->
-  <p class="disclaimer">{{LBL_DISCLAIMER}}</p>
+  <!-- Fixed per language (render_deck.py): the deck is a lead sample, not the product demo; the call is.
+       The button exists only with deck/link.txt (render_deck.py drops its line without one). -->
+  <div class="hero-note"><p class="disclaimer">{{LBL_DISCLAIMER}}</p>
+  <a class="cta-btn cta-hero" href="{{MAIN_URL}}" target="_blank" rel="noopener">{{LBL_HERO_OPEN}} &#8594;</a>
+  </div>
   <div class="stats">
     <div class="s"><div class="n"><span class="accent">{{STAT1_N}}</span></div><div class="l">{{STAT1_LABEL}}</div></div>
     <div class="s"><div class="n">{{STAT2_N}}</div><div class="l">{{STAT2_LABEL}}</div></div>
@@ -177,7 +176,7 @@ footer p{color:rgba(255,255,255,.7);margin-top:12px;max-width:70ch}
 <footer><div class="wrap">
   <h2>{{FOOTER_HEADLINE}}</h2>
   <p>{{FOOTER_BODY}}</p>
-  <!-- Footer CTAs: keinsaas's booking link, and beside it the free start (sign-up); or the requester's own workspace, and beside it the booking. -->
+  <!-- Footer CTAs: keinsaas's booking link, and beside it the trial start (sign-up); or the requester's own workspace, and beside it the booking. -->
   <div class="cta-row"><a class="cta-btn" href="{{MAIN_URL}}" target="_blank" rel="noopener">{{MAIN_LABEL}} &#8594;</a><a class="cta-btn cta-alt" href="{{ALT_URL}}" target="_blank" rel="noopener">{{ALT_LABEL}}</a></div>
   <p class="cta-price">{{PRICE}}</p>
   <div class="foot-meta">{{FOOTER_META}}</div>

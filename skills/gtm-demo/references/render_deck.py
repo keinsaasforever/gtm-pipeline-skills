@@ -13,8 +13,9 @@ LABELS = {
                meta=("{n} {org}", "{s} mit aktuellem Kaufsignal", "{m} mit E-Mail"), tag_sig="Signal",
                stat1="Entscheider", stat1_named="Ansprechpartner", stat2="mit aktuellem Kaufsignal", stat3="geprüfte E-Mail-Adressen", stat3_all="E-Mail-Adressen",
                eyebrow="Lead-Stichprobe", disclaimer="Das ist keine Produktdemo, sondern eine Stichprobe: Leads nach deinen Kriterien, gefunden von der Engine hinter unserem Sales Agent.",
-               download="CSV herunterladen", expand="Alle aufklappen", collapse="Alle zuklappen", signup="Kostenlos starten",
-               open_list="Liste im Sales Agent öffnen", price="Vorab: 7 Tage gratis testen ohne Kreditkarte, danach ab 95€ im Monat, 239€ mit Outreach.",
+               download="CSV herunterladen", expand="Alle aufklappen", collapse="Alle zuklappen", signup="Jetzt 7 Tage testen",
+               open_list="Liste im Sales Agent öffnen", hero_open="Im Sales Agent öffnen",
+               price="Vorab: 7 Tage unverbindlich testen (ohne Kreditkarte), danach ab 95€ im Monat, 239€ mit Outreach.",
                card_open="Ansprechpartner", card_close="Zuklappen",
                months=["Jan.", "Feb.", "März", "Apr.", "Mai", "Juni", "Juli", "Aug.", "Sept.", "Okt.", "Nov.", "Dez."]),
     "en": dict(signal="Buying signal", fit="Why they fit", contact="Decision-maker", subject="Subject", draft="Draft message",
@@ -23,8 +24,9 @@ LABELS = {
                meta=("{n} {org}", "{s} with a fresh buying signal", "{m} with email"), tag_sig="Signal",
                stat1="decision-makers", stat1_named="named contacts", stat2="with a fresh buying signal", stat3="checked email addresses", stat3_all="email addresses",
                eyebrow="Lead sample", disclaimer="This is not a product demo but a sample: leads that fit your criteria, found by the engine behind our Sales Agent.",
-               download="Download CSV", expand="Expand all", collapse="Collapse all", signup="Start free",
-               open_list="Open the list in Sales Agent", price="Up front: 7 days free, no credit card, then from €95 a month, €239 with outreach.",
+               download="Download CSV", expand="Expand all", collapse="Collapse all", signup="Try it for 7 days",
+               open_list="Open the list in Sales Agent", hero_open="Open in Sales Agent",
+               price="Up front: try it for 7 days, no commitment (no credit card), then from €95 a month, €239 with outreach.",
                card_open="Contact", card_close="Close",
                months=["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]),
 }
@@ -101,10 +103,12 @@ if not n_sig:  # zero signals never show (Paul, 2026-10-09): no signal tile, no 
 if not cfg.get("show_price"):
     page = re.sub(r"\n[^\n]*\{\{PRICE\}\}[^\n]*", "", page)
 book = ("https://calendar.google.com/calendar/appointments/schedules/AcZssZ3GtDafshGBFMT8j6ThW0mQ3wjSpKod2bJpu0KqktYZ7Mr-tcPQdHZ6bmN7EyIxqQ2Ln-AwLtZX", cfg["cta_label"])
-# The free start in the Sales Agent (100 free credits; the 7-day trial once it is on). ref=demo counts it.
+# The 7-day trial start in the Sales Agent. ref=demo counts it. No "free"/"gratis" in the labels (Paul 2026-12-18).
 start = ("https://sales.keinsaas.com/signup?ref=demo", L["signup"])
 link = demo_link()  # the requester's own workspace is the main button, the booking the second (Paul 2026-12-12)
 (main_url, main_label), (alt_url, alt_label) = ((link, L["open_list"]), book) if link else (book, start)
+if not link:  # the hero note's button opens the workspace too, so it exists only with one
+    page = re.sub(r"\n[^\n]*\{\{LBL_HERO_OPEN\}\}[^\n]*", "", page)
 tokens = {
     "LANG": cfg["lang"], "CLIENT_NAME": cfg["client_name"], "HERO_HEADLINE": cfg["hero_headline"], "HERO_INTRO": cfg["hero_intro"],
     "STAT1_N": str(len(data)), "STAT1_LABEL": L["stat1_named"] if any(r.get("contact_label") for r in data) else L["stat1"],
@@ -113,7 +117,7 @@ tokens = {
     "STAT3_N": str(sum(bool(r["email"]) for r in data)),
     "STAT3_LABEL": L["stat3_all"] if any(r["email_status"] == "published" for r in data) else L["stat3"],
     "STAT4_N": cfg["stat4"]["n"], "STAT4_LABEL": cfg["stat4"]["label"],
-    "LBL_EYEBROW": L["eyebrow"], "LBL_DISCLAIMER": L["disclaimer"], "LBL_DOWNLOAD": L["download"], "LBL_EXPAND": L["expand"], "LBL_COLLAPSE": L["collapse"], "LBL_CARD_OPEN": L["card_open"], "LBL_CARD_CLOSE": L["card_close"],
+    "LBL_EYEBROW": L["eyebrow"], "LBL_DISCLAIMER": L["disclaimer"], "LBL_DOWNLOAD": L["download"], "LBL_EXPAND": L["expand"], "LBL_COLLAPSE": L["collapse"], "LBL_CARD_OPEN": L["card_open"], "LBL_CARD_CLOSE": L["card_close"], "LBL_HERO_OPEN": L["hero_open"],
     "METHOD_NOTE": cfg["method_note"], "FOOTER_HEADLINE": cfg["footer_headline"], "FOOTER_BODY": cfg["footer_body"],
     "FOOTER_META": cfg["footer_meta"], "CSV_FILENAME": f'{cfg["client_slug"]}_prospects.csv',
     "MAIN_URL": main_url, "MAIN_LABEL": main_label, "ALT_URL": alt_url, "ALT_LABEL": alt_label,
