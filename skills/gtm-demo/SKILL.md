@@ -601,9 +601,10 @@ result to `csv/output/`.
      box, no source link, built only from timeless fit facts: Step 6 → Hook sources). Use
      `.approach` blocks to frame each group; `.seg-meta` for counts.
    - Each card = collapsible `<details class="lead">`: favicon, company + domain, attribute tags
-     (`tag-sig`/`tag-icp` + language `tag-lang`), the signal/fit box, the decision-maker with
-     LinkedIn + email and a deliverability badge, and the message draft (email subject + body,
-     then LinkedIn) with an A/B `cta-chip`. **The badge states a fact, not a hope:** `est-ok`
+     (`tag-sig`/`tag-icp` as a coloured dot with its word, then location and language as plain tags), the signal/fit
+     box, the decision-maker with LinkedIn + email and a deliverability badge (a dot with its word: green `est-ok`,
+     grey `est-pub`, amber `est-warn`), and the message draft (email subject + body, then LinkedIn) with its A/B
+     variant as plain muted text (`cta-chip`). **The badge states a fact, not a hope:** `est-ok`
      ("verified" / "verifiziert") where `email_status` is Kitt's `valid`, `est-ok` ("likely valid" /
      "wahrscheinlich gültig") where it is `valid-risky`; `est-pub` ("published on their website" / "auf der
      Website veröffentlicht") where it is `published`, never a verified claim. With any `published` address
@@ -613,7 +614,7 @@ result to `csv/output/`.
      invalid or unchecked (Step 5). On an `est-warn` card
      **drop the email draft and keep only the LinkedIn draft**.
    - **List bar** carries a **Download-CSV button** (`.dl`) beside the Expand-all toggle; the
-     footer carries a **big CTA button** (`.cta-btn`, `{{MAIN_URL}}`) linking to **keinsaas's** booking
+     footer carries a **CTA button** (`.cta-btn`, `{{MAIN_URL}}`) linking to **keinsaas's** booking
      page (the deck is a keinsaas pitch to the prospect, never the prospect's own demo link):
      https://calendar.google.com/calendar/appointments/schedules/AcZssZ3GtDafshGBFMT8j6ThW0mQ3wjSpKod2bJpu0KqktYZ7Mr-tcPQdHZ6bmN7EyIxqQ2Ln-AwLtZX
      (Paul 2026-11-20: the booking page for first Sales Agent calls). Beside it, outlined, the
@@ -634,8 +635,8 @@ result to `csv/output/`.
      The link appears nowhere else (not as text, not in meta, not in the cover email), and you never print or
      copy it: the renderer reads the file. Without the file the deck keeps both footer buttons above and the
      hero note has no button. `"show_price": true` in `deck.json` adds one note under the buttons ("Vorab: 7 Tage
-     unverbindlich testen (ohne Kreditkarte), danach ab 95€ im Monat, 239€ mit Outreach."; Paul 2026-12-18); set it
-     on a deck that was sent and waits for an answer, otherwise leave it out unless whoever built the workspace sets it.
+     unverbindlich testen (ohne Kreditkarte), danach ab 95€ im Monat, 239€ mit Outreach."; Paul 2026-12-18); leave it
+     out unless whoever built the workspace sets it.
    - **`{{CSV_DATA}}`**: embed the sanitized `csv/output/` rows as an escaped JS string (`\r\n`
      line endings; quote any field containing a comma) so the Download button emits a real CSV
      offline — no server. Set `{{CSV_FILENAME}}` to `{client-slug}_prospects.csv`.

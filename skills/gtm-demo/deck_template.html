@@ -2,11 +2,11 @@
 <!--
   keinsaas Lead-Engine demo deck — CANONICAL TEMPLATE (gtm-demo Step 7b).
   Look: "combined deck" (signal-first + ICP-first segments, approach blocks,
-  hot/fit signals with source links, deliverability badges, A/B-CTA chips, expand-all).
-  Plus the two grafted-in elements: a Download-CSV button (.dl, in the list bar) and a
-  big footer call-to-action button (.cta-btn -> booking link) and beside it the trial start (.cta-alt -> /signup);
-  when deck/link.txt holds the requester's own workspace link, that link is the main button and the booking the
-  outlined second, and the hero note carries the same link as its button. Under them the price line when show_price is set.
+  hot/fit signals with source links, deliverability badges, A/B-CTA labels, expand-all).
+  Plus three grafted-in elements: a Download-CSV button (.dl, in the list bar); a footer call-to-action button
+  (.cta-btn -> booking link) and beside it the trial start (.cta-alt -> /signup); and, only when deck/link.txt holds
+  the requester's own workspace link, the hero note's button (.cta-hero) to that link. With the file, that link is
+  also the footer's main button and the booking the outlined second. Under them the price line when show_price is set.
 
   Fill every {{TOKEN}}. Drive it from the SANITIZED csv/output/ + context/ files.
   Do NOT hand-copy a prior client's copy — regenerate hooks/messages per contact.
@@ -91,10 +91,10 @@ main{padding:36px 0 16px}
 .clinks{font-size:13px;margin-top:4px}.clinks a{color:var(--blue);text-decoration:none}.cmail{color:#333}
 .est{font-size:12px;font-weight:600;color:#555;margin-left:6px}
 .est::before{background:#9aa0ab}
-.est-ok::before{background:#16a34a}
+.est-ok::before{background:#16a34a}.est-warn::before{background:#de9300}
 .msg{margin-top:14px;border:1px dashed var(--border);border-radius:10px;padding:13px 16px;background:#fff}
 .msglabel{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:9px}
-.cta-chip{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:none;color:var(--blue);background:#f4f3ff;border:1px solid #ddd8ff;border-radius:20px;padding:2px 9px;margin-left:6px;vertical-align:middle}
+.cta-chip{font-size:11px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--muted);margin-left:8px}
 .msg-sub{font-size:12px;font-weight:600;color:var(--black);margin-bottom:4px}
 .msg-sub.li{margin-top:12px;padding-top:10px;border-top:1px solid var(--border)}
 .msg-sub .ml{color:var(--blue);text-transform:uppercase;letter-spacing:.06em;font-size:10.5px}
@@ -113,8 +113,8 @@ footer p{color:rgba(255,255,255,.7);margin-top:12px;max-width:70ch}
 .cta-btn:hover{background:rgba(255,255,255,.86)}
 .cta-btn:focus-visible{outline:2px solid var(--blue-bright);outline-offset:2px}
 .cta-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
-.cta-alt{color:#fff;background:transparent;border-color:rgba(255,255,255,.22)}
-.cta-alt:hover{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.4)}
+.cta-alt{color:#fff;background:transparent;border-color:rgba(255,255,255,.4)}
+.cta-alt:hover{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.6)}
 footer p.cta-price{font-size:13px;color:rgba(255,255,255,.55);margin-top:16px;max-width:none}
 .foot-meta{font-size:12px;color:rgba(255,255,255,.4);margin-top:30px}
 @media(max-width:720px){.hero h1{font-size:31px}.stats{gap:24px}}
