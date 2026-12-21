@@ -28,10 +28,15 @@ check(not phone and 'href="tel:' not in page, f"phone number on the deck: {phone
 check(not re.search("phone|telefon", cfg["stat4"]["label"], re.I), "phone numbers as a headline number")
 # the deck's own copy never sounds cheap (Paul 2026-12-18); the drafts' free offers are theirs, so only deck.json's copy
 own_copy = " ".join([cfg.get(k, "") for k in ("hero_headline", "hero_intro", "approach_signal", "approach_icp", "method_note",
-                     "footer_headline", "footer_body", "footer_meta", "cta_label")]
+                     "footer_headline", "footer_body", "footer_meta")]
                     + [s.get(k, "") for s in cfg["segments"] for k in ("title", "intro")] + [cfg["stat4"]["label"]])
 cheap = re.search(r"\b(?:gratis|kostenlos\w*|kostenfrei\w*|free)\b", own_copy, re.I)
 check(not cheap, f"'free' wording in the deck's own copy: {cheap and cheap.group()!r}")
+# the list is never a "demo", "Stichprobe" or "sample" (2026-12-21): all copy around the cards, the tab title and the buttons included.
+# Hrefs and file names are attributes, not text; the client's own name may say demo. demonstrieren / Demokratie / democratic are other words.
+chrome = html.unescape(re.sub(r"<script.*?</script>|<style.*?</style>|<[^>]+>", " ", re.sub(r'<details class="lead">.*?</details>', " ", page, flags=re.S), flags=re.S))
+demo = re.search(r"demo(?!kra|cra|nstr|grap|skop)\w*|stichprobe|\bsamples?\b|\bprobe", chrome.replace(cfg["client_name"], " "), re.I)
+check(not demo, f"demo/sample wording in the deck's own copy: {demo and demo.group()!r}")
 # keyed by person: a company can have several cards
 by_dom = {(d["company_domain"], d["full_name"]): d for d in data}
 mails = []
@@ -74,13 +79,16 @@ if cfg["lang"] == "de":  # the deck's own copy is Du-form; drafts follow their o
 hero = re.search(r"<h1[^>]*>(.*?)</h1>", page, re.S)
 check(hero and len(html.unescape(re.sub(r"<[^>]+>", "", hero.group(1))).split()) <= 7, "hero headline > 7 words")
 check(cfg["hero_intro"].count(". ") <= 1, "hero intro > 2 sentences")
-check('class="disclaimer"' in page, "hero lead-sample disclaimer missing")
 call = re.search(r"\b(?:\w*gespräch|\w*call|anruf|termin|meeting)\w*", cfg["footer_body"], re.I)  # the buttons carry the call; not "telefon"
 check(not call, f"footer body asks for or mentions a call: {call and call.group()!r}")
 foot = re.search(r"</h2>\s*<p>(.*?)</p>", page[page.rindex("<footer"):], re.S)  # render_deck drops a sentence with "no ... signal"
 check(foot and foot.group(1).strip(), "footer body is empty after rendering")
 check('id="dl"' in page and 'id="toggle"' in page and 'class="cta-btn' in page, "plumbing missing (dl / toggle / cta-btn)")
 link, book = demo_link(), "https://calendar.google.com/calendar/appointments/"
+note = re.search(r'class="disclaimer">(.*?)</p>', page)
+check(note, "hero note missing")
+# the with-link note says the list already sits in their Sales Agent, which is true only with the link
+check(bool(note and re.search(r"mit allen Entwürfen|drafts included", note.group(1))) == bool(link), "the hero note's wording does not fit deck/link.txt")
 main = re.search(r'<a class="cta-btn" href="([^"]*)"', page)
 alt = re.search(r'<a class="cta-btn cta-alt" href="([^"]*)"', page)
 hero_btn = re.findall(r'<a class="cta-btn cta-hero" href="([^"]*)"', page)
@@ -97,6 +105,9 @@ hosts = {"sales.keinsaas.com", ORIGIN.split("://", 1)[-1]}  # bare text counts t
 check(sum(page.count(h + "/open/") for h in hosts) == (2 if link else 0), "a workspace link beyond the hero and footer buttons, or without deck/link.txt")
 check(page.count(book) == 1, "the booking link more than once")
 check(page.count('<p class="cta-trial">') == 1, "the trial line under the buttons not exactly once")
+# with the link the line is the only offer; without it the "7 days" button sits right above, so the line must not name the 7 days again
+trial = re.search(r'<p class="cta-trial">(.*?)</p>', page)
+check(bool(trial and re.search(r"\b7 (?:Tage|days)\b", trial.group(1))) == bool(link), "the trial line does not fit the buttons (7 days only with deck/link.txt)")
 # no price on the deck (Paul 2026-12-21): a figure next to a currency, or "95 im Monat", in its own copy or the footer
 footer = html.unescape(re.sub(r"<[^>]+>", " ", page[page.rindex("<footer"):].split("</footer>")[0]))
 price = re.search(r"(?:€|\$|£|\bEUR\b|\bCHF\b|\bEuro\b)\s*\d|\d\s*(?:€|\$|£|EUR\b|CHF\b|Euro\b)"

@@ -37,7 +37,7 @@ renderer, deck QA), and `references/README.md` holds the data contract they shar
   and coverage is there. **30 contacts is the hard maximum**, and
   **one contact per company** — a second contact at the same company only to fill a gap at the end.
   A bigger number the requester asks for does not raise the cap; it raises what you say in the
-  hand-off ("this is a sample of a list we can extend").
+  hand-off ("this is your first lead list, and we can extend it").
 - Message generation is optional but recommended
 - **Signal search is opt-in** — off by default. Enable via `--with-signals` flag or explicit user request. See Step 5.5.
 - **Budget: 70 credits + USD 3 of web research per run, hard.** This covers everything: finder rows,
@@ -615,11 +615,13 @@ result to `csv/output/`.
      **drop the email draft and keep only the LinkedIn draft**.
    - **List bar** carries a **Download-CSV button** (`.dl`) beside the Expand-all toggle; the
      footer carries a **CTA button** (`.cta-btn`, `{{MAIN_URL}}`) linking to **keinsaas's** booking
-     page (the deck is a keinsaas pitch to the prospect, never the prospect's own demo link):
+     page (the deck is a keinsaas pitch to the prospect, never the prospect's own booking link):
      https://calendar.google.com/calendar/appointments/schedules/AcZssZ3GtDafshGBFMT8j6ThW0mQ3wjSpKod2bJpu0KqktYZ7Mr-tcPQdHZ6bmN7EyIxqQ2Ln-AwLtZX
-     (Paul 2026-11-20: the booking page for first Sales Agent calls). Beside it, outlined, the
+     (Paul 2026-11-20: the booking page for first Sales Agent calls). Its label is fixed in
+     `render_deck.py`: "Strategie-Call buchen" / "Book a strategy call", never "Demo" (2026-12-21: the call has the
+     demo, the list does not). Beside it, outlined, the
      **trial start** (`.cta-alt`, `{{ALT_URL}}`): "Jetzt 7 Tage testen" / "Try it for 7 days" →
-     https://sales.keinsaas.com/signup?ref=demo, so a prospect who likes the demo can start without a
+     https://sales.keinsaas.com/signup?ref=demo, so a prospect who likes the list can start without a
      call (Paul 2026-11-18/20). `render_deck.py` fills both. These elements are the grafted-in pieces;
      the rest is the standard combined-deck look.
    - **The look follows the Sales Agent's own UI** (Paul 2026-12-18: premium, calm). Dark hero and footer, light
@@ -630,12 +632,14 @@ result to `csv/output/`.
      workspace and wrote its personal link to `deck/link.txt` (one line,
      `https://sales.keinsaas.com/open/<token>`, which asks for a code), that link is the main button:
      "Liste im Sales Agent öffnen" / "Open the list in Sales Agent". The booking becomes the outlined
-     second button, and no sign-up button competes with them (Paul 2026-12-12). The hero's lead-sample note
+     second button, and no sign-up button competes with them (Paul 2026-12-12). The hero note
      carries the same link as its button, "Im Sales Agent öffnen" / "Open in Sales Agent" (Paul 2026-12-18).
      The link appears nowhere else (not as text, not in meta, not in the cover email), and you never print or
      copy it: the renderer reads the file. Without the file the deck keeps both footer buttons above and the
-     hero note has no button. Under the buttons every deck has one line, "7 Tage unverbindlich testen (ohne
-     Kreditkarte)." / "Try it for 7 days, no commitment (no credit card)."; the deck names no price (Paul 2026-12-21).
+     hero note has no button. Under the buttons every deck has one line: with the link "7 Tage unverbindlich testen (ohne
+     Kreditkarte)." / "Try it for 7 days, no commitment (no credit card)."; without it, where the "Jetzt 7 Tage testen"
+     button sits right above, "Unverbindlich und ohne Kreditkarte." / "No commitment, no credit card." so the offer does
+     not read twice. The deck names no price (Paul 2026-12-21).
    - **`{{CSV_DATA}}`**: embed the sanitized `csv/output/` rows as an escaped JS string (`\r\n`
      line endings; quote any field containing a comma) so the Download button emits a real CSV
      offline — no server. Set `{{CSV_FILENAME}}` to `{client-slug}_prospects.csv`.
@@ -648,9 +652,17 @@ result to `csv/output/`.
    - **Hero = hook, not manual.** `{{HERO_HEADLINE}}` short (≤ ~7 words), outcome-first, no jargon;
      `{{HERO_INTRO}}` 1–2 short sentences on what they *get* (ready-to-send outreach to the right
      people), never how the pipeline works. Intrigue, don't overwhelm with technical detail.
-   - **A lead sample, not the product demo** (Paul, 2026-11-23). `render_deck.py` adds a fixed line under the
-     hero intro (the deck is a sample of leads by their criteria from the engine behind the Sales Agent, not a
-     product demo) and the eyebrow reads "Lead-Stichprobe" / "Lead sample"; never write that line yourself.
+   - **A real lead list, never a "demo"** (2026-12-21; replaces the 2026-11-23 "lead sample" rule).
+     `render_deck.py` adds a fixed note under the hero intro and sets the eyebrow and the tab title to "Lead-Liste" /
+     "Lead list"; never write that note yourself. With `deck/link.txt` the note says it is their first real lead
+     list, found to their criteria by the engine behind the Sales Agent, and already in their Sales Agent with all
+     drafts; without it, that it is a real lead list found to their criteria by that engine. **Never "Demo"/"demo" for
+     the list**, not in the deck, the footer, `deck.json`, the cover email or the hand-off, and not when the lead wrote
+     "Demo" in their request: say "Lead-Liste" / "lead list" and, where the sentence has room, "echte Lead-Liste" /
+     "real lead list". Never "Stichprobe", "Probe" or "sample" either: the list is real. "Demo" belongs to the meeting
+     alone, and the deck's own copy has no room for it: the buttons say "Strategie-Call", the footer asks for no call.
+     Only the cover email's call to action may name the meeting at length: "Strategie-Call mit Demo" / "strategy call
+     with a demo".
      **The footer body is a teaser, never a call ask** (Paul 2026-12-15). `{{FOOTER_BODY}}` stays written per demo,
      fit to this requester's context and list, never hardcoded: 1–2 short sentences (Du-form in German) on what the
      Sales Agent adds to a list like this one: the list tuned closer to what they want, fresh every week with
@@ -700,14 +712,14 @@ formal-address forms in the deck's own copy (the drafts follow the message promp
 contain no full date (`2026-07-07`, `07.07.2026`, `7. Juli 2026`, `July 7, 2026`) and no month
 followed by a year; a hit means a stale event slipped in, so rewrite that sentence from timeless
 fit facts. **Hero is tight** — `{{HERO_HEADLINE}}` ≤ ~7 words and `{{HERO_INTRO}}` ≤ 2
-sentences with no pipeline/sourcing detail. **The hero carries the lead-sample disclaimer** and the footer body asks for or mentions no call (call, Anruf, Termin, Gespräch, meeting). **No "gratis", "kostenlos" or "free"** in `deck.json`'s copy (the drafts' free offers are exempt). **No zero signal count** ("0 … signal") in the visible text.
+sentences with no pipeline/sourcing detail. **The hero carries its note** and the footer body asks for or mentions no call (call, Anruf, Termin, Gespräch, meeting). **No "gratis", "kostenlos" or "free"** in `deck.json`'s copy (the drafts' free offers are exempt). **No "Demo", "Stichprobe" or "sample"** in the deck's own copy, tab title and buttons included (only hrefs, file names and the client's own name may carry it), and the hero note's with-link wording only with `deck/link.txt`. **No zero signal count** ("0 … signal") in the visible text.
 Also assert the deck's plumbing survived templating: the
 **Download-CSV button** (`id="dl"`) with a non-empty `CSV` string, the **footer CTA** (`.cta-btn`),
 and the Expand-all toggle (`id="toggle"`) are all present, and the embedded CSV row count == card
 count. **The buttons:** the booking link exactly once. Without `deck/link.txt` it is the main button and the trial
 start the second, and the hero has no button; with the file, that link exactly twice, as the hero note's button and
 the main button, the booking the second and no sign-up.
-The trial line under the buttons exactly once, and no price (a figure next to a currency, or "95 im Monat") in the
+The trial line under the buttons exactly once, with the 7 days only when `deck/link.txt` exists (no second offer next to the trial button), and no price (a figure next to a currency, or "95 im Monat") in the
 deck's own copy or the footer; the drafts are exempt.
 
 ### Output CSV Columns (post-sanitize; empty/internal columns auto-dropped)
@@ -724,7 +736,7 @@ email to a file; never send on the user's behalf without explicit go-ahead (`con
 **The cover email never states a zero signal count** or that no signal was found (Paul, 2026-10-09):
 with no signal card it talks about the fit and the drafts. `run_log.md` and `result.json` may still
 give the count; they are internal. **Our cover message to the lead has one goal, the click** (Paul, 2026-10-13):
-the link, the login, one teaser line and the CTA. No rundown of the contents; the deck does that.
+the link, the login, one teaser line and the CTA. No rundown of the contents; the deck does that. It calls the list "Lead-Liste" / "lead list", never "Demo" (see Step 7b).
 
 ---
 

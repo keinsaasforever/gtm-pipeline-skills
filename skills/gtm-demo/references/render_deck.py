@@ -1,4 +1,4 @@
-"""Render the keinsaas demo deck from ../deck_template.html + context/deck.json + csv/intermediate/deck_data.json
+"""Render the keinsaas lead-list deck from ../deck_template.html + context/deck.json + csv/intermediate/deck_data.json
 + csv/output/contacts_enriched.csv (embedded for the download button). python3 render_deck.py <out.html>"""
 import html, json, os, re, sys
 from common import deck_config, demo_link
@@ -12,10 +12,12 @@ LABELS = {
                cta_a="CTA A · Frage", cta_b="CTA B · Angebot", sig_first="Signal zuerst", icp="ICP-Fit", segment="Segment",
                meta=("{n} {org}", "{s} mit aktuellem Kaufsignal", "{m} mit E-Mail"), tag_sig="Signal",
                stat1="Entscheider", stat1_named="Ansprechpartner", stat2="mit aktuellem Kaufsignal", stat3="geprüfte E-Mail-Adressen", stat3_all="E-Mail-Adressen",
-               eyebrow="Lead-Stichprobe", disclaimer="Das ist keine Produktdemo, sondern eine Stichprobe: Leads nach deinen Kriterien, gefunden von der Engine hinter unserem Sales Agent.",
+               eyebrow="Lead-Liste", disclaimer="Eine echte Lead-Liste nach deinen Kriterien, gefunden von der Engine hinter unserem Sales Agent.",
+               disclaimer_link="Deine erste echte Lead-Liste, nach deinen Kriterien gefunden von der Engine hinter unserem Sales Agent. Du findest sie schon in deinem Sales Agent, mit allen Entwürfen.",
                download="CSV herunterladen", expand="Alle aufklappen", collapse="Alle zuklappen", signup="Jetzt 7 Tage testen",
-               open_list="Liste im Sales Agent öffnen", hero_open="Im Sales Agent öffnen",
+               open_list="Liste im Sales Agent öffnen", hero_open="Im Sales Agent öffnen", book="Strategie-Call buchen",
                trial="7 Tage unverbindlich testen (ohne Kreditkarte).",  # no price on the deck (Paul 2026-12-21)
+               trial_btn="Unverbindlich und ohne Kreditkarte.",  # without the link "Jetzt 7 Tage testen" sits right above: no second offer
                card_open="Ansprechpartner", card_close="Zuklappen",
                months=["Jan.", "Feb.", "März", "Apr.", "Mai", "Juni", "Juli", "Aug.", "Sept.", "Okt.", "Nov.", "Dez."]),
     "en": dict(signal="Buying signal", fit="Why they fit", contact="Decision-maker", subject="Subject", draft="Draft message",
@@ -23,10 +25,11 @@ LABELS = {
                cta_a="CTA A · Question", cta_b="CTA B · Offer", sig_first="Signal first", icp="ICP fit", segment="Segment",
                meta=("{n} {org}", "{s} with a fresh buying signal", "{m} with email"), tag_sig="Signal",
                stat1="decision-makers", stat1_named="named contacts", stat2="with a fresh buying signal", stat3="checked email addresses", stat3_all="email addresses",
-               eyebrow="Lead sample", disclaimer="This is not a product demo but a sample: leads that fit your criteria, found by the engine behind our Sales Agent.",
+               eyebrow="Lead list", disclaimer="A real lead list that fits your criteria, found by the engine behind our Sales Agent.",
+               disclaimer_link="Your first real lead list, found by the engine behind our Sales Agent to match your criteria. It is already in your Sales Agent, drafts included.",
                download="Download CSV", expand="Expand all", collapse="Collapse all", signup="Try it for 7 days",
-               open_list="Open the list in Sales Agent", hero_open="Open in Sales Agent",
-               trial="Try it for 7 days, no commitment (no credit card).",
+               open_list="Open the list in Sales Agent", hero_open="Open in Sales Agent", book="Book a strategy call",
+               trial="Try it for 7 days, no commitment (no credit card).", trial_btn="No commitment, no credit card.",
                card_open="Contact", card_close="Close",
                months=["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]),
 }
@@ -100,7 +103,7 @@ if not n_sig:  # zero signals never show (Paul, 2026-10-09): no signal tile, no 
     zero = re.compile(r"[^.!?]*\b(?:0|zero|null|no|none|kein\w*)\b[^.!?]*signal[^.!?]*[.!?]?\s*", re.I)
     for k in ("hero_headline", "hero_intro", "method_note", "footer_headline", "footer_body", "footer_meta"):
         cfg[k] = zero.sub("", cfg[k]).strip()
-book = ("https://calendar.google.com/calendar/appointments/schedules/AcZssZ3GtDafshGBFMT8j6ThW0mQ3wjSpKod2bJpu0KqktYZ7Mr-tcPQdHZ6bmN7EyIxqQ2Ln-AwLtZX", cfg["cta_label"])
+book = ("https://calendar.google.com/calendar/appointments/schedules/AcZssZ3GtDafshGBFMT8j6ThW0mQ3wjSpKod2bJpu0KqktYZ7Mr-tcPQdHZ6bmN7EyIxqQ2Ln-AwLtZX", L["book"])  # fixed, never "Demo": an old deck.json's cta_label is ignored
 # The 7-day trial start in the Sales Agent. ref=demo counts it. No "free"/"gratis" in the labels (Paul 2026-12-18).
 start = ("https://sales.keinsaas.com/signup?ref=demo", L["signup"])
 link = demo_link()  # the requester's own workspace is the main button, the booking the second (Paul 2026-12-12)
@@ -115,11 +118,11 @@ tokens = {
     "STAT3_N": str(sum(bool(r["email"]) for r in data)),
     "STAT3_LABEL": L["stat3_all"] if any(r["email_status"] == "published" for r in data) else L["stat3"],
     "STAT4_N": cfg["stat4"]["n"], "STAT4_LABEL": cfg["stat4"]["label"],
-    "LBL_EYEBROW": L["eyebrow"], "LBL_DISCLAIMER": L["disclaimer"], "LBL_DOWNLOAD": L["download"], "LBL_EXPAND": L["expand"], "LBL_COLLAPSE": L["collapse"], "LBL_CARD_OPEN": L["card_open"], "LBL_CARD_CLOSE": L["card_close"], "LBL_HERO_OPEN": L["hero_open"],
+    "LBL_EYEBROW": L["eyebrow"], "LBL_DISCLAIMER": L["disclaimer_link" if link else "disclaimer"], "LBL_DOWNLOAD": L["download"], "LBL_EXPAND": L["expand"], "LBL_COLLAPSE": L["collapse"], "LBL_CARD_OPEN": L["card_open"], "LBL_CARD_CLOSE": L["card_close"], "LBL_HERO_OPEN": L["hero_open"],
     "METHOD_NOTE": cfg["method_note"], "FOOTER_HEADLINE": cfg["footer_headline"], "FOOTER_BODY": cfg["footer_body"],
     "FOOTER_META": cfg["footer_meta"], "CSV_FILENAME": f'{cfg["client_slug"]}_prospects.csv',
     "MAIN_URL": main_url, "MAIN_LABEL": main_label, "ALT_URL": alt_url, "ALT_LABEL": alt_label,
-    "TRIAL": L["trial"],
+    "TRIAL": L["trial" if link else "trial_btn"],
 }
 page = re.sub(r"<!--.*?-->\n?", "", page, flags=re.S)  # template authoring notes stay out of the deliverable
 page = page.replace('"{{CSV_DATA}}"', json.dumps(csv_text, ensure_ascii=False).replace("</", "<\\/"))
