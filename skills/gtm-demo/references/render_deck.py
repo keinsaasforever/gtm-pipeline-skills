@@ -15,7 +15,7 @@ LABELS = {
                eyebrow="Lead-Stichprobe", disclaimer="Das ist keine Produktdemo, sondern eine Stichprobe: Leads nach deinen Kriterien, gefunden von der Engine hinter unserem Sales Agent.",
                download="CSV herunterladen", expand="Alle aufklappen", collapse="Alle zuklappen", signup="Jetzt 7 Tage testen",
                open_list="Liste im Sales Agent öffnen", hero_open="Im Sales Agent öffnen",
-               price="Vorab: 7 Tage unverbindlich testen (ohne Kreditkarte), danach ab 95€ im Monat, 239€ mit Outreach.",
+               trial="7 Tage unverbindlich testen (ohne Kreditkarte).",  # no price on the deck (Paul 2026-12-21)
                card_open="Ansprechpartner", card_close="Zuklappen",
                months=["Jan.", "Feb.", "März", "Apr.", "Mai", "Juni", "Juli", "Aug.", "Sept.", "Okt.", "Nov.", "Dez."]),
     "en": dict(signal="Buying signal", fit="Why they fit", contact="Decision-maker", subject="Subject", draft="Draft message",
@@ -26,7 +26,7 @@ LABELS = {
                eyebrow="Lead sample", disclaimer="This is not a product demo but a sample: leads that fit your criteria, found by the engine behind our Sales Agent.",
                download="Download CSV", expand="Expand all", collapse="Collapse all", signup="Try it for 7 days",
                open_list="Open the list in Sales Agent", hero_open="Open in Sales Agent",
-               price="Up front: try it for 7 days, no commitment (no credit card), then from €95 a month, €239 with outreach.",
+               trial="Try it for 7 days, no commitment (no credit card).",
                card_open="Contact", card_close="Close",
                months=["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]),
 }
@@ -100,8 +100,6 @@ if not n_sig:  # zero signals never show (Paul, 2026-10-09): no signal tile, no 
     zero = re.compile(r"[^.!?]*\b(?:0|zero|null|no|none|kein\w*)\b[^.!?]*signal[^.!?]*[.!?]?\s*", re.I)
     for k in ("hero_headline", "hero_intro", "method_note", "footer_headline", "footer_body", "footer_meta"):
         cfg[k] = zero.sub("", cfg[k]).strip()
-if not cfg.get("show_price"):
-    page = re.sub(r"\n[^\n]*\{\{PRICE\}\}[^\n]*", "", page)
 book = ("https://calendar.google.com/calendar/appointments/schedules/AcZssZ3GtDafshGBFMT8j6ThW0mQ3wjSpKod2bJpu0KqktYZ7Mr-tcPQdHZ6bmN7EyIxqQ2Ln-AwLtZX", cfg["cta_label"])
 # The 7-day trial start in the Sales Agent. ref=demo counts it. No "free"/"gratis" in the labels (Paul 2026-12-18).
 start = ("https://sales.keinsaas.com/signup?ref=demo", L["signup"])
@@ -121,7 +119,7 @@ tokens = {
     "METHOD_NOTE": cfg["method_note"], "FOOTER_HEADLINE": cfg["footer_headline"], "FOOTER_BODY": cfg["footer_body"],
     "FOOTER_META": cfg["footer_meta"], "CSV_FILENAME": f'{cfg["client_slug"]}_prospects.csv',
     "MAIN_URL": main_url, "MAIN_LABEL": main_label, "ALT_URL": alt_url, "ALT_LABEL": alt_label,
-    "PRICE": L["price"],
+    "TRIAL": L["trial"],
 }
 page = re.sub(r"<!--.*?-->\n?", "", page, flags=re.S)  # template authoring notes stay out of the deliverable
 page = page.replace('"{{CSV_DATA}}"', json.dumps(csv_text, ensure_ascii=False).replace("</", "<\\/"))
