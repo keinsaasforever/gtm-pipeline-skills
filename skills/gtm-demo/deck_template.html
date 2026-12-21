@@ -1,12 +1,12 @@
 <!DOCTYPE html><html lang="{{LANG}}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <!--
-  keinsaas Lead-Engine demo deck — CANONICAL TEMPLATE (gtm-demo Step 7b).
+  keinsaas Lead-Engine lead-list deck — CANONICAL TEMPLATE (gtm-demo Step 7b).
   Look: "combined deck" (signal-first + ICP-first segments, approach blocks,
   hot/fit signals with source links, deliverability badges, A/B-CTA labels, expand-all).
   Plus three grafted-in elements: a Download-CSV button (.dl, in the list bar); a footer call-to-action button
   (.cta-btn -> booking link) and beside it the trial start (.cta-alt -> /signup); and, only when deck/link.txt holds
   the requester's own workspace link, the hero note's button (.cta-hero) to that link. With the file, that link is
-  also the footer's main button and the booking the outlined second. Under them the trial line, in every deck, with no price.
+  also the footer's main button and the booking the outlined second. Under them the trial line, in every deck, with no price (short without the link: the trial button sits right above).
 
   Fill every {{TOKEN}}. Drive it from the SANITIZED csv/output/ + context/ files.
   Do NOT hand-copy a prior client's copy — regenerate hooks/messages per contact.
@@ -21,7 +21,7 @@
   Language: DE or EN. German uses Du-form (informal du/dein), no em-dashes, and starts
   sentences with a pronoun.
 -->
-<title>Lead-Demo · {{CLIENT_NAME}} | keinsaas</title>
+<title>{{LBL_EYEBROW}} · {{CLIENT_NAME}} | keinsaas</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -130,7 +130,7 @@ footer p.cta-trial{font-size:13px;color:rgba(255,255,255,.55);margin-top:16px;ma
        were sourced. Intrigue, do not overwhelm with technical detail. -->
   <h1>{{HERO_HEADLINE}}</h1>
   <p>{{HERO_INTRO}}</p>
-  <!-- Fixed per language (render_deck.py): the deck is a lead sample, not the product demo; the call is.
+  <!-- Fixed per language (render_deck.py): the hero note says what the list is; two variants, with and without deck/link.txt.
        The button exists only with deck/link.txt (render_deck.py drops its line without one). -->
   <div class="hero-note"><p class="disclaimer">{{LBL_DISCLAIMER}}</p>
   <a class="cta-btn cta-hero" href="{{MAIN_URL}}" target="_blank" rel="noopener">{{LBL_HERO_OPEN}} &#8594;</a>
