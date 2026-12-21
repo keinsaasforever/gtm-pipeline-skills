@@ -707,7 +707,8 @@ and the Expand-all toggle (`id="toggle"`) are all present, and the embedded CSV 
 count. **The buttons:** the booking link exactly once. Without `deck/link.txt` it is the main button and the trial
 start the second, and the hero has no button; with the file, that link exactly twice, as the hero note's button and
 the main button, the booking the second and no sign-up.
-The trial line under the buttons exactly once, and no price (`€`, 95, 239) in the footer.
+The trial line under the buttons exactly once, and no price (a figure next to a currency, or "95 im Monat") in the
+deck's own copy or the footer; the drafts are exempt.
 
 ### Output CSV Columns (post-sanitize; empty/internal columns auto-dropped)
 

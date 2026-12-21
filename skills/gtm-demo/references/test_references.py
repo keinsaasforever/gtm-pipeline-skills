@@ -168,11 +168,23 @@ for cheap in ({"cta_label": "Kostenloses Erstgespräch buchen"}, {"hero_intro": 
     (tmp / "context/deck.json").write_text(json.dumps({**cfg, **cheap}))
     assert "'free' wording in the deck's own copy" in run("qa_deck.py", "deck.html"), cheap
 (tmp / "context/deck.json").write_text(json.dumps(cfg))
-for priced in ("Try it for 7 days, then from €95 a month.", "Danach ab 95 EUR im Monat."):   # a price beside the trial line
+for priced in ("Try it for 7 days, then from €95 a month.", "Danach ab 95 EUR im Monat.", "Then $199 a month."):
     (tmp / "bad.html").write_text(page.replace("Try it for 7 days, no commitment (no credit card).", priced))
-    assert "a price in the footer" in run("qa_deck.py", "bad.html"), priced
-(tmp / "bad.html").write_text(page.replace('<p class="cta-trial">', '<p>'))
-assert "the trial line under the buttons not exactly once" in run("qa_deck.py", "bad.html")
+    assert "a price on the deck" in run("qa_deck.py", "bad.html"), priced
+(tmp / "context/deck.json").write_text(json.dumps({**cfg, "hero_intro": "Lists like these from 95 a month."}))
+assert "a price on the deck" in run("qa_deck.py", "deck.html")
+(tmp / "context/deck.json").write_text(json.dumps({**cfg, "footer_meta": "Prepared for Euro-Leasing · 95 % of them"}))
+run("render_deck.py", "deck.html")
+assert run("qa_deck.py", "deck.html").startswith("PASS")          # a name or a share is no price
+(tmp / "context/deck.json").write_text(json.dumps({**cfg, "lang": "de"}))   # the German line, once, passes the Du-form scan
+run("render_deck.py", "deck.html")
+assert (tmp / "deck.html").read_text().count('<p class="cta-trial">7 Tage unverbindlich testen (ohne Kreditkarte).</p>') == 1
+assert run("qa_deck.py", "deck.html").startswith("PASS")
+(tmp / "context/deck.json").write_text(json.dumps(cfg))
+run("render_deck.py", "deck.html")
+for once in (page.replace('<p class="cta-trial">', '<p>'), page.replace("</footer>", '<p class="cta-trial">x</p></footer>')):
+    (tmp / "bad.html").write_text(once)
+    assert "the trial line under the buttons not exactly once" in run("qa_deck.py", "bad.html")
 (tmp / "bad.html").write_text(page.replace("</footer>", f'<p>{link.removeprefix("https://")}</p></footer>'))
 assert "a workspace link beyond the hero and footer buttons" in run("qa_deck.py", "bad.html")   # also as bare text
 (tmp / "bad.html").write_text(page.replace(f'<a class="cta-btn cta-hero" href="{link}"', '<a class="cta-btn cta-hero" href="https://keinsaas.com/"'))
