@@ -15,7 +15,7 @@ LABELS = {
                eyebrow="Lead-Liste", disclaimer="Eine echte Lead-Liste nach deinen Kriterien, gefunden von der Engine hinter unserem Sales Agent.",
                disclaimer_link="Deine erste echte Lead-Liste, nach deinen Kriterien gefunden von der Engine hinter unserem Sales Agent. Du findest sie schon in deinem Sales Agent, mit allen Entwürfen.",
                download="CSV herunterladen", expand="Alle aufklappen", collapse="Alle zuklappen", signup="Jetzt 7 Tage testen",
-               open_list="Liste im Sales Agent öffnen", hero_open="Im Sales Agent öffnen",
+               open_list="Liste im Sales Agent öffnen", hero_open="Im Sales Agent öffnen", book="Strategie-Call buchen",
                trial="7 Tage unverbindlich testen (ohne Kreditkarte).",  # no price on the deck (Paul 2026-12-21)
                trial_btn="Unverbindlich und ohne Kreditkarte.",  # without the link "Jetzt 7 Tage testen" sits right above: no second offer
                card_open="Ansprechpartner", card_close="Zuklappen",
@@ -28,7 +28,7 @@ LABELS = {
                eyebrow="Lead list", disclaimer="A real lead list that fits your criteria, found by the engine behind our Sales Agent.",
                disclaimer_link="Your first real lead list, found by the engine behind our Sales Agent to match your criteria. It is already in your Sales Agent, drafts included.",
                download="Download CSV", expand="Expand all", collapse="Collapse all", signup="Try it for 7 days",
-               open_list="Open the list in Sales Agent", hero_open="Open in Sales Agent",
+               open_list="Open the list in Sales Agent", hero_open="Open in Sales Agent", book="Book a strategy call",
                trial="Try it for 7 days, no commitment (no credit card).", trial_btn="No commitment, no credit card.",
                card_open="Contact", card_close="Close",
                months=["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]),
@@ -103,7 +103,7 @@ if not n_sig:  # zero signals never show (Paul, 2026-10-09): no signal tile, no 
     zero = re.compile(r"[^.!?]*\b(?:0|zero|null|no|none|kein\w*)\b[^.!?]*signal[^.!?]*[.!?]?\s*", re.I)
     for k in ("hero_headline", "hero_intro", "method_note", "footer_headline", "footer_body", "footer_meta"):
         cfg[k] = zero.sub("", cfg[k]).strip()
-book = ("https://calendar.google.com/calendar/appointments/schedules/AcZssZ3GtDafshGBFMT8j6ThW0mQ3wjSpKod2bJpu0KqktYZ7Mr-tcPQdHZ6bmN7EyIxqQ2Ln-AwLtZX", cfg["cta_label"])
+book = ("https://calendar.google.com/calendar/appointments/schedules/AcZssZ3GtDafshGBFMT8j6ThW0mQ3wjSpKod2bJpu0KqktYZ7Mr-tcPQdHZ6bmN7EyIxqQ2Ln-AwLtZX", L["book"])  # fixed, never "Demo": an old deck.json's cta_label is ignored
 # The 7-day trial start in the Sales Agent. ref=demo counts it. No "free"/"gratis" in the labels (Paul 2026-12-18).
 start = ("https://sales.keinsaas.com/signup?ref=demo", L["signup"])
 link = demo_link()  # the requester's own workspace is the main button, the booking the second (Paul 2026-12-12)

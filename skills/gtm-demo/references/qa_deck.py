@@ -28,15 +28,15 @@ check(not phone and 'href="tel:' not in page, f"phone number on the deck: {phone
 check(not re.search("phone|telefon", cfg["stat4"]["label"], re.I), "phone numbers as a headline number")
 # the deck's own copy never sounds cheap (Paul 2026-12-18); the drafts' free offers are theirs, so only deck.json's copy
 own_copy = " ".join([cfg.get(k, "") for k in ("hero_headline", "hero_intro", "approach_signal", "approach_icp", "method_note",
-                     "footer_headline", "footer_body", "footer_meta", "cta_label")]
+                     "footer_headline", "footer_body", "footer_meta")]
                     + [s.get(k, "") for s in cfg["segments"] for k in ("title", "intro")] + [cfg["stat4"]["label"]])
 cheap = re.search(r"\b(?:gratis|kostenlos\w*|kostenfrei\w*|free)\b", own_copy, re.I)
 check(not cheap, f"'free' wording in the deck's own copy: {cheap and cheap.group()!r}")
-# the list is never a "demo" (Paul 2026-12-21): all copy around the cards, the tab title and the buttons included. Hrefs and
-# file names are attributes, not text. demonstrieren / Demokratie are other words.
+# the list is never a "demo", "Stichprobe" or "sample" (2026-12-21): all copy around the cards, the tab title and the buttons included.
+# Hrefs and file names are attributes, not text; the client's own name may say demo. demonstrieren / Demokratie / democratic are other words.
 chrome = html.unescape(re.sub(r"<script.*?</script>|<style.*?</style>|<[^>]+>", " ", re.sub(r'<details class="lead">.*?</details>', " ", page, flags=re.S), flags=re.S))
-demo = re.search(r"\w*demos?(?![a-zäöüß])", chrome, re.I)
-check(not demo, f"'demo' in the deck's own copy: {demo and demo.group()!r}")
+demo = re.search(r"demo(?!kra|cra|nstr|grap|skop)\w*|stichprobe|\bsamples?\b|\bprobe", chrome.replace(cfg["client_name"], " "), re.I)
+check(not demo, f"demo/sample wording in the deck's own copy: {demo and demo.group()!r}")
 # keyed by person: a company can have several cards
 by_dom = {(d["company_domain"], d["full_name"]): d for d in data}
 mails = []
@@ -79,7 +79,10 @@ if cfg["lang"] == "de":  # the deck's own copy is Du-form; drafts follow their o
 hero = re.search(r"<h1[^>]*>(.*?)</h1>", page, re.S)
 check(hero and len(html.unescape(re.sub(r"<[^>]+>", "", hero.group(1))).split()) <= 7, "hero headline > 7 words")
 check(cfg["hero_intro"].count(". ") <= 1, "hero intro > 2 sentences")
-check('class="disclaimer"' in page, "hero note missing")
+note = re.search(r'class="disclaimer">(.*?)</p>', page)
+check(note, "hero note missing")
+# the with-link note says the list already sits in their Sales Agent, which is true only with the link
+check(bool(note and re.search(r"mit allen Entwürfen|drafts included", note.group(1))) == bool(demo_link()), "the hero note's wording does not fit deck/link.txt")
 call = re.search(r"\b(?:\w*gespräch|\w*call|anruf|termin|meeting)\w*", cfg["footer_body"], re.I)  # the buttons carry the call; not "telefon"
 check(not call, f"footer body asks for or mentions a call: {call and call.group()!r}")
 foot = re.search(r"</h2>\s*<p>(.*?)</p>", page[page.rindex("<footer"):], re.S)  # render_deck drops a sentence with "no ... signal"

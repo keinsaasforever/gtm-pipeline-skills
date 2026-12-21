@@ -50,12 +50,12 @@ Both CTA variants are yes/no questions offering something free (`A` and `B` offe
  "segments": [{"key": "machinery", "title": "Maschinenbau", "intro": "who they are, who decides"}],
  "approach_signal": "…", "approach_icp": "…", "method_note": "…",
  "footer_headline": "…", "footer_body": "1-2 short sentences: a teaser of what the Sales Agent adds to a list like this, never a call", "footer_meta": "Erstellt für Acme von keinsaas · Monat Jahr",
- "cta_label": "Strategie-Call buchen", "signoff": {"de": "Viele Grüße\nName", "fr": "Meilleures salutations\nName"}}
+ "signoff": {"de": "Viele Grüße\nName", "fr": "Meilleures salutations\nName"}}
 ```
-The booking link is fixed in `render_deck.py` (keinsaas's, always), and so is the trial line under the buttons, in
-every deck (short without `deck/link.txt`, where the trial button sits above it); the deck names no price. `cta_label` is
-"Strategie-Call buchen" / "Book a strategy call", never "Demo" (`qa_deck.py` fails on "demo" in the deck's own copy). Labels
-exist for `de` and `en`.
+The booking link and its label ("Strategie-Call buchen" / "Book a strategy call"; an old deck.json's `cta_label` is ignored)
+are fixed in `render_deck.py` (keinsaas's, always), and so are the hero note and the trial line under the buttons, in
+every deck (the trial line short without `deck/link.txt`, where the trial button sits above it); the deck names no price.
+`qa_deck.py` fails on "demo", "Stichprobe" or "sample" in the deck's own copy. Labels exist for `de` and `en`.
 **`deck/link.txt`** (optional, one line): the requester's own workspace link (`https://sales.keinsaas.com/open/<token>`).
 With it the main button and the hero note's button open that workspace and the booking becomes the outlined second,
 with no trial start; `qa_deck.py` checks its shape and that it appears exactly twice, as those two buttons. Never print it. The env var

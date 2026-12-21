@@ -617,9 +617,9 @@ result to `csv/output/`.
      footer carries a **CTA button** (`.cta-btn`, `{{MAIN_URL}}`) linking to **keinsaas's** booking
      page (the deck is a keinsaas pitch to the prospect, never the prospect's own booking link):
      https://calendar.google.com/calendar/appointments/schedules/AcZssZ3GtDafshGBFMT8j6ThW0mQ3wjSpKod2bJpu0KqktYZ7Mr-tcPQdHZ6bmN7EyIxqQ2Ln-AwLtZX
-     (Paul 2026-11-20: the booking page for first Sales Agent calls). Its label is `deck.json`'s `cta_label`:
-     "Strategie-Call buchen" / "Book a strategy call", never "Demo" (Paul 2026-12-21: the call has the demo, the
-     list does not). Beside it, outlined, the
+     (Paul 2026-11-20: the booking page for first Sales Agent calls). Its label is fixed in
+     `render_deck.py`: "Strategie-Call buchen" / "Book a strategy call", never "Demo" (2026-12-21: the call has the
+     demo, the list does not). Beside it, outlined, the
      **trial start** (`.cta-alt`, `{{ALT_URL}}`): "Jetzt 7 Tage testen" / "Try it for 7 days" →
      https://sales.keinsaas.com/signup?ref=demo, so a prospect who likes the list can start without a
      call (Paul 2026-11-18/20). `render_deck.py` fills both. These elements are the grafted-in pieces;
@@ -652,7 +652,7 @@ result to `csv/output/`.
    - **Hero = hook, not manual.** `{{HERO_HEADLINE}}` short (≤ ~7 words), outcome-first, no jargon;
      `{{HERO_INTRO}}` 1–2 short sentences on what they *get* (ready-to-send outreach to the right
      people), never how the pipeline works. Intrigue, don't overwhelm with technical detail.
-   - **A real lead list, never a "demo"** (Paul, 2026-12-21; replaces the 2026-11-23 "lead sample" rule).
+   - **A real lead list, never a "demo"** (2026-12-21; replaces the 2026-11-23 "lead sample" rule).
      `render_deck.py` adds a fixed note under the hero intro and sets the eyebrow and the tab title to "Lead-Liste" /
      "Lead list"; never write that note yourself. With `deck/link.txt` the note says it is their first real lead
      list, found to their criteria by the engine behind the Sales Agent, and already in their Sales Agent with all
@@ -660,7 +660,8 @@ result to `csv/output/`.
      the list**, not in the deck, the footer, `deck.json`, the cover email or the hand-off, and not when the lead wrote
      "Demo" in their request: say "Lead-Liste" / "lead list" and, where the sentence has room, "echte Lead-Liste" /
      "real lead list". Never "Stichprobe", "Probe" or "sample" either: the list is real. "Demo" belongs to the meeting
-     alone: buttons say "Strategie-Call" / "Strategy call", longer copy "Strategie-Call mit Demo" / "strategy call
+     alone, and the deck's own copy has no room for it: the buttons say "Strategie-Call", the footer asks for no call.
+     Only the cover email's call to action may name the meeting at length: "Strategie-Call mit Demo" / "strategy call
      with a demo".
      **The footer body is a teaser, never a call ask** (Paul 2026-12-15). `{{FOOTER_BODY}}` stays written per demo,
      fit to this requester's context and list, never hardcoded: 1–2 short sentences (Du-form in German) on what the
@@ -711,7 +712,7 @@ formal-address forms in the deck's own copy (the drafts follow the message promp
 contain no full date (`2026-07-07`, `07.07.2026`, `7. Juli 2026`, `July 7, 2026`) and no month
 followed by a year; a hit means a stale event slipped in, so rewrite that sentence from timeless
 fit facts. **Hero is tight** — `{{HERO_HEADLINE}}` ≤ ~7 words and `{{HERO_INTRO}}` ≤ 2
-sentences with no pipeline/sourcing detail. **The hero carries its note** and the footer body asks for or mentions no call (call, Anruf, Termin, Gespräch, meeting). **No "gratis", "kostenlos" or "free"** in `deck.json`'s copy (the drafts' free offers are exempt). **No "Demo"/"demo"** in the deck's own copy, tab title and buttons included (only hrefs and file names may carry it). **No zero signal count** ("0 … signal") in the visible text.
+sentences with no pipeline/sourcing detail. **The hero carries its note** and the footer body asks for or mentions no call (call, Anruf, Termin, Gespräch, meeting). **No "gratis", "kostenlos" or "free"** in `deck.json`'s copy (the drafts' free offers are exempt). **No "Demo", "Stichprobe" or "sample"** in the deck's own copy, tab title and buttons included (only hrefs, file names and the client's own name may carry it), and the hero note's with-link wording only with `deck/link.txt`. **No zero signal count** ("0 … signal") in the visible text.
 Also assert the deck's plumbing survived templating: the
 **Download-CSV button** (`id="dl"`) with a non-empty `CSV` string, the **footer CTA** (`.cta-btn`),
 and the Expand-all toggle (`id="toggle"`) are all present, and the embedded CSV row count == card

@@ -36,7 +36,7 @@ def write_signals(fresh):
     "approach_signal": "A dated development.", "approach_icp": "What each company buys.",
     "method_note": "We found no fresh signal at these companies. Every contact was checked.",
     "footer_headline": "Next?", "footer_body": "These lists, tuned closer to what you want. Fresh every week with buying signals, phone numbers and more.", "footer_meta": "Prepared for Acme",
-    "cta_label": "Book a strategy call", "signoff": {"en": "Best,\nSam"}}))
+    "cta_label": "Book a time", "signoff": {"en": "Best,\nSam"}}))
 people = [("Joshua", "Lane", "acme-casks.com", "Hi Josh,", "Spirits buyer"), ("Mia", "Stone", "stone-spirits.com", "Hi Mia,", "")]
 
 
@@ -148,7 +148,7 @@ page = (tmp / "deck.html").read_text()                     # no link file: booki
 assert '<a class="cta-btn" href="https://calendar.google.com/calendar/appointments/' in page and "/open/" not in page
 assert '<a class="cta-btn cta-alt" href="https://sales.keinsaas.com/signup?ref=demo"' in page
 assert '<p class="cta-trial">No commitment, no credit card.</p>' in page and "€" not in page   # the "7 days" button sits right above
-assert ">Try it for 7 days</a>" in page and "cta-hero" not in page
+assert ">Try it for 7 days</a>" in page and "cta-hero" not in page and "Book a time" not in page
 assert ('<div class="hero-note"><p class="disclaimer">A real lead list that fits your criteria, found by the engine behind our Sales Agent.</p>' in page
         and "<title>Lead list · Acme | keinsaas</title>" in page and "Lead list · Acme × keinsaas" in page and ">Book a strategy call &#8594;</a>" in page)
 assert not re.search(r"sample|demo", re.sub(r"<script.*?</script>|<style.*?</style>|<[^>]+>", " ", page, flags=re.S), re.I)   # no "sample", no "demo" anywhere visible
@@ -169,16 +169,26 @@ for ask in ("In a short call we walk you through the tool.", "Wir zeigen es dir 
             "Im Erstgespräch zeigen wir mehr.", "Per Videocall."):
     (tmp / "context/deck.json").write_text(json.dumps({**cfg, "footer_body": ask}))
     assert "footer body asks for or mentions a call" in run("qa_deck.py", "deck.html"), ask
-for cheap in ({"cta_label": "Kostenloses Erstgespräch buchen"}, {"hero_intro": "Start free today."}):
+for cheap in ({"footer_headline": "Kostenloses Erstgespräch"}, {"hero_intro": "Start free today."}):
     (tmp / "context/deck.json").write_text(json.dumps({**cfg, **cheap}))
     assert "'free' wording in the deck's own copy" in run("qa_deck.py", "deck.html"), cheap
 (tmp / "context/deck.json").write_text(json.dumps(cfg))
 for demo_copy in (page.replace(">Book a strategy call<", ">Book a demo<"), page.replace("<title>Lead list", "<title>Lead demo"),
                   page.replace("Your first real lead list", "Live-Demo")):  # button, tab title, hero note
     (tmp / "bad.html").write_text(demo_copy)
-    assert "'demo' in the deck's own copy" in run("qa_deck.py", "bad.html")
+    assert "demo/sample wording in the deck's own copy" in run("qa_deck.py", "bad.html")
+for word in ("Demoliste", "Demo-Liste", "Livedemo", "Eine Stichprobe", "A sample of 30", "Probelauf"):   # compounds too, and the words the list never gets
+    (tmp / "bad.html").write_text(page.replace(">Book a strategy call<", f">{word}<"))
+    assert "demo/sample wording in the deck's own copy" in run("qa_deck.py", "bad.html"), word
 (tmp / "bad.html").write_text(page.replace(">Book a strategy call<", ">We demonstrate the democratic way<"))
 assert run("qa_deck.py", "bad.html").startswith("PASS")        # demonstrate / democratic are other words
+(tmp / "context/deck.json").write_text(json.dumps({**cfg, "client_name": "Demo Systems"}))
+run("render_deck.py", "deck.html")
+assert run("qa_deck.py", "deck.html").startswith("PASS")        # the client's own name may say demo
+(tmp / "context/deck.json").write_text(json.dumps(cfg))
+run("render_deck.py", "deck.html")
+(tmp / "bad.html").write_text(page.replace("Your first real lead list, found by the engine behind our Sales Agent to match your criteria. It is already in your Sales Agent, drafts included.", "A real lead list."))
+assert "the hero note's wording does not fit deck/link.txt" in run("qa_deck.py", "bad.html")   # the with-link note needs the link
 for priced in ("Try it for 7 days, then from €95 a month.", "Danach ab 95 EUR im Monat.", "Then $199 a month."):
     (tmp / "bad.html").write_text(page.replace("Try it for 7 days, no commitment (no credit card).", priced))
     assert "a price on the deck" in run("qa_deck.py", "bad.html"), priced
