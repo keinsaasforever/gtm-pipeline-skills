@@ -79,16 +79,16 @@ if cfg["lang"] == "de":  # the deck's own copy is Du-form; drafts follow their o
 hero = re.search(r"<h1[^>]*>(.*?)</h1>", page, re.S)
 check(hero and len(html.unescape(re.sub(r"<[^>]+>", "", hero.group(1))).split()) <= 7, "hero headline > 7 words")
 check(cfg["hero_intro"].count(". ") <= 1, "hero intro > 2 sentences")
-note = re.search(r'class="disclaimer">(.*?)</p>', page)
-check(note, "hero note missing")
-# the with-link note says the list already sits in their Sales Agent, which is true only with the link
-check(bool(note and re.search(r"mit allen Entwürfen|drafts included", note.group(1))) == bool(demo_link()), "the hero note's wording does not fit deck/link.txt")
 call = re.search(r"\b(?:\w*gespräch|\w*call|anruf|termin|meeting)\w*", cfg["footer_body"], re.I)  # the buttons carry the call; not "telefon"
 check(not call, f"footer body asks for or mentions a call: {call and call.group()!r}")
 foot = re.search(r"</h2>\s*<p>(.*?)</p>", page[page.rindex("<footer"):], re.S)  # render_deck drops a sentence with "no ... signal"
 check(foot and foot.group(1).strip(), "footer body is empty after rendering")
 check('id="dl"' in page and 'id="toggle"' in page and 'class="cta-btn' in page, "plumbing missing (dl / toggle / cta-btn)")
 link, book = demo_link(), "https://calendar.google.com/calendar/appointments/"
+note = re.search(r'class="disclaimer">(.*?)</p>', page)
+check(note, "hero note missing")
+# the with-link note says the list already sits in their Sales Agent, which is true only with the link
+check(bool(note and re.search(r"mit allen Entwürfen|drafts included", note.group(1))) == bool(link), "the hero note's wording does not fit deck/link.txt")
 main = re.search(r'<a class="cta-btn" href="([^"]*)"', page)
 alt = re.search(r'<a class="cta-btn cta-alt" href="([^"]*)"', page)
 hero_btn = re.findall(r'<a class="cta-btn cta-hero" href="([^"]*)"', page)
