@@ -144,31 +144,47 @@ run("render_deck.py", "deck.html")
 assert 'class="cmail"' not in (tmp / "deck.html").read_text()
 assert run("qa_deck.py", "deck.html").startswith("PASS")
 
-page = (tmp / "deck.html").read_text()                     # no link file: booking + trial start, no price line, no hero button
+page = (tmp / "deck.html").read_text()                     # no link file: booking + trial start, the trial line, no hero button
 assert '<a class="cta-btn" href="https://calendar.google.com/calendar/appointments/' in page and "/open/" not in page
-assert '<a class="cta-btn cta-alt" href="https://sales.keinsaas.com/signup?ref=demo"' in page and "cta-price\">" not in page
+assert '<a class="cta-btn cta-alt" href="https://sales.keinsaas.com/signup?ref=demo"' in page
+assert '<p class="cta-trial">Try it for 7 days, no commitment (no credit card).</p>' in page and "€" not in page
 assert ">Try it for 7 days</a>" in page and "cta-hero" not in page and '<div class="hero-note"><p class="disclaimer">' in page
 link = "https://sales.keinsaas.com/open/" + "A1b2-C3d4_" * 4 + "xyz"   # made up, the token's 43 characters
 (tmp / "deck").mkdir()
 (tmp / "deck/link.txt").write_text(link + "\n")
-cfg = json.loads((tmp / "context/deck.json").read_text())
-(tmp / "context/deck.json").write_text(json.dumps({**cfg, "show_price": True}))
 out = run("render_deck.py", "deck.html")
 page = (tmp / "deck.html").read_text()
 assert link not in out and page.count(link) == 2 and "/signup" not in page, "the link twice: the hero note's button and the main button"
 assert f'<a class="cta-btn cta-hero" href="{link}" target="_blank" rel="noopener">Open in Sales Agent &#8594;</a>' in page
 assert (f'<a class="cta-btn" href="{link}" target="_blank" rel="noopener">Open the list in Sales Agent &#8594;</a>'
         '<a class="cta-btn cta-alt" href="https://calendar.google.com/calendar/appointments/') in page
-assert "Up front: try it for 7 days, no commitment (no credit card), then from €95 a month, €239 with outreach." in page
+assert page.count('<p class="cta-trial">Try it for 7 days, no commitment (no credit card).</p>') == 1   # with a link too
 assert run("qa_deck.py", "deck.html").startswith("PASS")   # the footer teaser says "phone numbers", no call
 for ask in ("In a short call we walk you through the tool.", "Wir zeigen es dir im Termin.", "Let's book a Meeting.",
             "Im Erstgespräch zeigen wir mehr.", "Per Videocall."):
-    (tmp / "context/deck.json").write_text(json.dumps({**cfg, "show_price": True, "footer_body": ask}))
+    (tmp / "context/deck.json").write_text(json.dumps({**cfg, "footer_body": ask}))
     assert "footer body asks for or mentions a call" in run("qa_deck.py", "deck.html"), ask
 for cheap in ({"cta_label": "Kostenloses Erstgespräch buchen"}, {"hero_intro": "Start free today."}):
-    (tmp / "context/deck.json").write_text(json.dumps({**cfg, "show_price": True, **cheap}))
+    (tmp / "context/deck.json").write_text(json.dumps({**cfg, **cheap}))
     assert "'free' wording in the deck's own copy" in run("qa_deck.py", "deck.html"), cheap
-(tmp / "context/deck.json").write_text(json.dumps({**cfg, "show_price": True}))
+(tmp / "context/deck.json").write_text(json.dumps(cfg))
+for priced in ("Try it for 7 days, then from €95 a month.", "Danach ab 95 EUR im Monat.", "Then $199 a month."):
+    (tmp / "bad.html").write_text(page.replace("Try it for 7 days, no commitment (no credit card).", priced))
+    assert "a price on the deck" in run("qa_deck.py", "bad.html"), priced
+(tmp / "context/deck.json").write_text(json.dumps({**cfg, "hero_intro": "Lists like these from 95 a month."}))
+assert "a price on the deck" in run("qa_deck.py", "deck.html")
+(tmp / "context/deck.json").write_text(json.dumps({**cfg, "footer_meta": "Prepared for Euro-Leasing · 95 % of them"}))
+run("render_deck.py", "deck.html")
+assert run("qa_deck.py", "deck.html").startswith("PASS")          # a name or a share is no price
+(tmp / "context/deck.json").write_text(json.dumps({**cfg, "lang": "de"}))   # the German line, once, passes the Du-form scan
+run("render_deck.py", "deck.html")
+assert (tmp / "deck.html").read_text().count('<p class="cta-trial">7 Tage unverbindlich testen (ohne Kreditkarte).</p>') == 1
+assert run("qa_deck.py", "deck.html").startswith("PASS")
+(tmp / "context/deck.json").write_text(json.dumps(cfg))
+run("render_deck.py", "deck.html")
+for once in (page.replace('<p class="cta-trial">', '<p>'), page.replace("</footer>", '<p class="cta-trial">x</p></footer>')):
+    (tmp / "bad.html").write_text(once)
+    assert "the trial line under the buttons not exactly once" in run("qa_deck.py", "bad.html")
 (tmp / "bad.html").write_text(page.replace("</footer>", f'<p>{link.removeprefix("https://")}</p></footer>'))
 assert "a workspace link beyond the hero and footer buttons" in run("qa_deck.py", "bad.html")   # also as bare text
 (tmp / "bad.html").write_text(page.replace(f'<a class="cta-btn cta-hero" href="{link}"', '<a class="cta-btn cta-hero" href="https://keinsaas.com/"'))
@@ -182,7 +198,7 @@ assert "the main button is not" in run("qa_deck.py", "bad.html")
 bad = subprocess.run([sys.executable, str(HERE / "render_deck.py"), "deck.html"], cwd=tmp, env=ENV, capture_output=True, text=True)
 assert bad.returncode == 1 and "holds no" in bad.stderr and link[:-1] not in bad.stderr + bad.stdout
 (tmp / "deck/link.txt").unlink()                           # a deck rendered with a link fails QA without the file
-assert "without deck/link.txt" in run("qa_deck.py", "deck.html") and "price line" not in run("qa_deck.py", "deck.html")
+assert "without deck/link.txt" in run("qa_deck.py", "deck.html") and "trial line" not in run("qa_deck.py", "deck.html")
 preview = "https://preview.example.test/open/" + "A1b2-C3d4_" * 4 + "xyz"   # a test on a preview's origin
 (tmp / "deck/link.txt").write_text(preview)
 bad = subprocess.run([sys.executable, str(HERE / "render_deck.py"), "deck.html"], cwd=tmp, env=ENV, capture_output=True, text=True)

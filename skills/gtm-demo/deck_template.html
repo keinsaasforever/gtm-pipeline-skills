@@ -6,7 +6,7 @@
   Plus three grafted-in elements: a Download-CSV button (.dl, in the list bar); a footer call-to-action button
   (.cta-btn -> booking link) and beside it the trial start (.cta-alt -> /signup); and, only when deck/link.txt holds
   the requester's own workspace link, the hero note's button (.cta-hero) to that link. With the file, that link is
-  also the footer's main button and the booking the outlined second. Under them the price line when show_price is set.
+  also the footer's main button and the booking the outlined second. Under them the trial line, in every deck, with no price.
 
   Fill every {{TOKEN}}. Drive it from the SANITIZED csv/output/ + context/ files.
   Do NOT hand-copy a prior client's copy — regenerate hooks/messages per contact.
@@ -115,7 +115,7 @@ footer p{color:rgba(255,255,255,.7);margin-top:12px;max-width:70ch}
 .cta-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
 .cta-alt{color:#fff;background:transparent;border-color:rgba(255,255,255,.4)}
 .cta-alt:hover{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.6)}
-footer p.cta-price{font-size:13px;color:rgba(255,255,255,.55);margin-top:16px;max-width:none}
+footer p.cta-trial{font-size:13px;color:rgba(255,255,255,.55);margin-top:16px;max-width:none}
 .foot-meta{font-size:12px;color:rgba(255,255,255,.4);margin-top:30px}
 @media(max-width:720px){.hero h1{font-size:31px}.stats{gap:24px}}
 @media print{body{background:#fff}.lead{break-inside:avoid;box-shadow:none}header,.hero,footer{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
@@ -178,7 +178,7 @@ footer p.cta-price{font-size:13px;color:rgba(255,255,255,.55);margin-top:16px;ma
   <p>{{FOOTER_BODY}}</p>
   <!-- Footer CTAs: keinsaas's booking link, and beside it the trial start (sign-up); or the requester's own workspace, and beside it the booking. -->
   <div class="cta-row"><a class="cta-btn" href="{{MAIN_URL}}" target="_blank" rel="noopener">{{MAIN_LABEL}} &#8594;</a><a class="cta-btn cta-alt" href="{{ALT_URL}}" target="_blank" rel="noopener">{{ALT_LABEL}}</a></div>
-  <p class="cta-price">{{PRICE}}</p>
+  <p class="cta-trial">{{TRIAL}}</p>
   <div class="foot-meta">{{FOOTER_META}}</div>
 </div></footer>
 <script>

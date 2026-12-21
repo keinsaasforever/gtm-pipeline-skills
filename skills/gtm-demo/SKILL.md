@@ -634,9 +634,8 @@ result to `csv/output/`.
      carries the same link as its button, "Im Sales Agent öffnen" / "Open in Sales Agent" (Paul 2026-12-18).
      The link appears nowhere else (not as text, not in meta, not in the cover email), and you never print or
      copy it: the renderer reads the file. Without the file the deck keeps both footer buttons above and the
-     hero note has no button. `"show_price": true` in `deck.json` adds one note under the buttons ("Vorab: 7 Tage
-     unverbindlich testen (ohne Kreditkarte), danach ab 95€ im Monat, 239€ mit Outreach."; Paul 2026-12-18); leave it
-     out unless whoever built the workspace sets it.
+     hero note has no button. Under the buttons every deck has one line, "7 Tage unverbindlich testen (ohne
+     Kreditkarte)." / "Try it for 7 days, no commitment (no credit card)."; the deck names no price (Paul 2026-12-21).
    - **`{{CSV_DATA}}`**: embed the sanitized `csv/output/` rows as an escaped JS string (`\r\n`
      line endings; quote any field containing a comma) so the Download button emits a real CSV
      offline — no server. Set `{{CSV_FILENAME}}` to `{client-slug}_prospects.csv`.
@@ -708,7 +707,8 @@ and the Expand-all toggle (`id="toggle"`) are all present, and the embedded CSV 
 count. **The buttons:** the booking link exactly once. Without `deck/link.txt` it is the main button and the trial
 start the second, and the hero has no button; with the file, that link exactly twice, as the hero note's button and
 the main button, the booking the second and no sign-up.
-The price line exactly when `show_price` is set.
+The trial line under the buttons exactly once, and no price (a figure next to a currency, or "95 im Monat") in the
+deck's own copy or the footer; the drafts are exempt.
 
 ### Output CSV Columns (post-sanitize; empty/internal columns auto-dropped)
 

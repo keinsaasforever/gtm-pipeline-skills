@@ -96,7 +96,12 @@ else:
 hosts = {"sales.keinsaas.com", ORIGIN.split("://", 1)[-1]}  # bare text counts too, and the live host on a preview test
 check(sum(page.count(h + "/open/") for h in hosts) == (2 if link else 0), "a workspace link beyond the hero and footer buttons, or without deck/link.txt")
 check(page.count(book) == 1, "the booking link more than once")
-check(('<p class="cta-price">' in page) == bool(cfg.get("show_price")), "price line and show_price disagree")
+check(page.count('<p class="cta-trial">') == 1, "the trial line under the buttons not exactly once")
+# no price on the deck (Paul 2026-12-21): a figure next to a currency, or "95 im Monat", in its own copy or the footer
+footer = html.unescape(re.sub(r"<[^>]+>", " ", page[page.rindex("<footer"):].split("</footer>")[0]))
+price = re.search(r"(?:€|\$|£|\bEUR\b|\bCHF\b|\bEuro\b)\s*\d|\d\s*(?:€|\$|£|EUR\b|CHF\b|Euro\b)"
+                  r"|\d\s*(?:im|pro|per|a)\s+(?:Monat|month)\b", own_copy + " " + footer, re.I)
+check(not price, f"a price on the deck: {price and price.group()!r}")
 m = re.search(r'const CSV = ("(?:[^"\\]|\\.)*");', page, re.S)
 check(m is not None, "embedded CSV missing")
 if m:
