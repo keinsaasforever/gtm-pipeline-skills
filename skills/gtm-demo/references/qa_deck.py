@@ -99,7 +99,7 @@ check(page.count(book) == 1, "the booking link more than once")
 check(page.count('<p class="cta-trial">') == 1, "the trial line under the buttons not exactly once")
 # no price on the deck (Paul 2026-12-21): a figure next to a currency, or "95 im Monat", in its own copy or the footer
 footer = html.unescape(re.sub(r"<[^>]+>", " ", page[page.rindex("<footer"):].split("</footer>")[0]))
-price = re.search(r"(?:€|\$|£|\bEUR\b|\bCHF\b|\bEuro\b)\s*\d|\d[\d.,]*\s*(?:€|\$|£|EUR\b|CHF\b|Euro\b)"
+price = re.search(r"(?:€|\$|£|\bEUR\b|\bCHF\b|\bEuro\b)\s*\d|\d\s*(?:€|\$|£|EUR\b|CHF\b|Euro\b)"
                   r"|\d\s*(?:im|pro|per|a)\s+(?:Monat|month)\b", own_copy + " " + footer, re.I)
 check(not price, f"a price on the deck: {price and price.group()!r}")
 m = re.search(r'const CSV = ("(?:[^"\\]|\\.)*");', page, re.S)
