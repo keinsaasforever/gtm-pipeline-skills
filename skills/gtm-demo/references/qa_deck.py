@@ -1,7 +1,7 @@
 """gtm-demo Step 7c self-QA on the rendered deck. python3 qa_deck.py <deck.html> (from {client-slug}-gtm/).
 Prints PASS or every failed check; exits 1 on failure."""
 import csv, html, io, json, re, sys
-from common import KEPT, ORIGIN, deck_config, demo_link
+from common import KEPT, ORIGIN, deck_config, demo_link, is_li
 
 cfg = deck_config()
 page = open(sys.argv[1], encoding="utf-8").read()
@@ -21,7 +21,10 @@ check(not re.search("[–—]", visible), "en/em dash in visible text")
 # within one line: a segment's "· 0 with email" must not read on into the next card's "Signal" tag
 zero = re.search(r"\b(?:0|zero|null)\b[^.!?\d\n]{0,40}signal", visible, re.I)
 check(not zero, f"zero signal count shown: {zero and zero.group()!r}")
-vendor = re.search(r"\b(kitt|trykitt|fullenrich|bettercontact|phantombuster|pipe0|parallel\.ai|firecrawl|apollo|crustdata|amplemarket|clay)\b", visible, re.I)
+unnamed = visible
+for d in data:  # a contact's own name is no provider (someone may be called Clay)
+    unnamed = unnamed.replace(d["full_name"], " ")
+vendor = re.search(r"\b(kitt|trykitt|fullenrich|bettercontact|phantombuster|pipe0|parallel\.ai|firecrawl|apollo|crustdata|amplemarket|clay)\b", unnamed, re.I)
 check(not vendor, f"provider name visible: {vendor and vendor.group()}")
 phone = re.search(r"\b(?:tel|telefon|phone|mobil|mobile)\b[.:]*\s*[+(]?\d[\d ()/-]{5,}", visible, re.I)
 check(not phone and 'href="tel:' not in page, f"phone number on the deck: {phone and phone.group()!r}")
@@ -59,11 +62,12 @@ for c in cards:
     if 'class="cmail"' in c:
         want = "est-pub" if d["email_status"] == "published" else "est-ok"
         check(d["email_status"] in KEPT and badge and badge.group(1) == want, f"{name}: address without a kept verdict / {want} badge")
-        check(c.count('<span class="ml">LinkedIn</span>') == 1 and len(re.findall(r'<div class="msg-sub"><span class="ml">', c)) == 1,
-              f"{name}: needs exactly one email + one LinkedIn draft")
+        n_li = int(is_li(d["linkedin_url"]))  # without a profile the card ships the email draft only
+        check(c.count('<span class="ml">LinkedIn</span>') == n_li and len(re.findall(r'<div class="msg-sub"><span class="ml">', c)) == 1,
+              f"{name}: needs exactly one email + {n_li} LinkedIn draft(s)")
         mails.append(d["email"].lower())
     else:
-        check(not d["email"] and "est est-warn" in c and c.count('<span class="ml">') == 1, f"{name}: no-address card must be LinkedIn-only")
+        check(not d["email"] and is_li(d["linkedin_url"]) and "est est-warn" in c and c.count('<span class="ml">') == 1, f"{name}: no-address card must be LinkedIn-only")
 check(len(mails) == len(set(mails)), "one address on two cards")
 check(not report.get("emails_wrong_person"), f"wrong-person addresses: {report.get('emails_wrong_person')}")
 if report.get("emails_name_mismatch"):
