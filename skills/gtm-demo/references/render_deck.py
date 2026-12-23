@@ -1,14 +1,14 @@
 """Render the keinsaas lead-list deck from ../deck_template.html + context/deck.json + csv/intermediate/deck_data.json
 + csv/output/contacts_enriched.csv (embedded for the download button). python3 render_deck.py <out.html>"""
 import html, json, os, re, sys
-from common import deck_config, demo_link
+from common import deck_config, demo_link, is_li
 
 TPL = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "deck_template.html"), encoding="utf-8").read()
 cfg, data = deck_config(), json.load(open("csv/intermediate/deck_data.json", encoding="utf-8"))
 csv_text = open("csv/output/contacts_enriched.csv", encoding="utf-8", newline="").read()
 LABELS = {
     "de": dict(signal="Kaufsignal", fit="Warum es passt", contact="Entscheider", subject="Betreff", draft="Nachrichtenentwurf",
-               verified="verifiziert", likely="wahrscheinlich gültig", published="auf der Website veröffentlicht", on_request="E-Mail auf Anfrage",
+               verified="verifiziert", likely="wahrscheinlich gültig", published="auf der Website veröffentlicht", on_request="E-Mail auf Anfrage", office="Büropostfach", source="Quelle",
                cta_a="CTA A · Frage", cta_b="CTA B · Angebot", sig_first="Signal zuerst", icp="ICP-Fit", segment="Segment",
                meta=("{n} {org}", "{s} mit aktuellem Kaufsignal", "{m} mit E-Mail"), tag_sig="Signal",
                stat1="Entscheider", stat1_named="Ansprechpartner", stat2="mit aktuellem Kaufsignal", stat3="geprüfte E-Mail-Adressen", stat3_all="E-Mail-Adressen",
@@ -21,7 +21,7 @@ LABELS = {
                card_open="Ansprechpartner", card_close="Zuklappen",
                months=["Jan.", "Feb.", "März", "Apr.", "Mai", "Juni", "Juli", "Aug.", "Sept.", "Okt.", "Nov.", "Dez."]),
     "en": dict(signal="Buying signal", fit="Why they fit", contact="Decision-maker", subject="Subject", draft="Draft message",
-               verified="verified", likely="likely valid", published="published on their website", on_request="Email on request",
+               verified="verified", likely="likely valid", published="published on their website", on_request="Email on request", office="office mailbox", source="Source",
                cta_a="CTA A · Question", cta_b="CTA B · Offer", sig_first="Signal first", icp="ICP fit", segment="Segment",
                meta=("{n} {org}", "{s} with a fresh buying signal", "{m} with email"), tag_sig="Signal",
                stat1="decision-makers", stat1_named="named contacts", stat2="with a fresh buying signal", stat3="checked email addresses", stat3_all="email addresses",
@@ -36,6 +36,7 @@ LABELS = {
 L = LABELS[cfg["lang"]]
 ORG = cfg.get("org_plural") or ("Unternehmen" if cfg["lang"] == "de" else "companies")  # e.g. "charities", "Kommunen"
 BADGE = {"valid": ("est-ok", L["verified"]), "valid-risky": ("est-ok", L["likely"]), "published": ("est-pub", L["published"])}
+OFFICE = re.compile(r"^(info|kontakt|contact|office|mail|post|service|buero|team|zentrale|anfrage|geschaeftsleitung)@", re.I)  # not the person's own
 e = lambda s: html.escape(str(s or ""), quote=True)
 para = lambda s: e(s).replace("\n", "<br>")
 
@@ -58,18 +59,22 @@ def card(r):
                f'<a class="sigsrc" href="{e(r["signal_source_url"])}" target="_blank" rel="noopener">&#8599; {e(r["signal_source_label"])} · {fmt_date(r["signal_date"])}</a></div>') + box
     if r["email"]:
         cls, label = BADGE[r["email_status"]]  # KeyError = a build bug: an unchecked address reached the deck
+        if OFFICE.match(r["email"]):
+            label = f'{L["office"]}, {label}'
         mail = f'<span class="cmail">{e(r["email"])}</span> <span class="est {cls}">{label}</span>'
     else:
         mail = f'<span class="est est-warn">{L["on_request"]}</span>'
+    li, url = is_li(r["linkedin_url"]), r["linkedin_url"]
+    who = "LinkedIn" if li else "Impressum" if "impressum" in url.lower() else L["source"]
     contact = (f'<div class="contact"><div class="clabel">{e(r.get("contact_label") or L["contact"])}</div><div class="cname"><strong>{e(r["full_name"])}</strong>'
-               f'<span class="ctitle"> · {e(r["job_title"])}</span></div><div class="clinks"><a href="{e(r["linkedin_url"])}" target="_blank" rel="noopener">LinkedIn</a> · {mail}</div></div>')
+               f'<span class="ctitle"> · {e(r["job_title"])}</span></div><div class="clinks"><a href="{e(url)}" target="_blank" rel="noopener">{who}</a> · {mail}</div></div>')
     email_block = ""
     if r["email"]:
         email_block = (f'<div class="msg-sub"><span class="ml">{L["subject"]}</span> {e(r["email_subject"])}</div><div class="msg-body">'
                        + "".join(f'<p class="mp">{para(r[k])}</p>' for k in ("email_p1", "email_p2", "email_p3") if r.get(k)) + "</div>")
     li_cls = "msg-sub li" if email_block else "msg-sub"
     li_block = (f'<div class="{li_cls}"><span class="ml">LinkedIn</span></div><div class="msg-body">'
-                + "".join(f'<p class="mp">{para(r[k])}</p>' for k in ("li_p1", "li_p2") if r.get(k)) + "</div>")
+                + "".join(f'<p class="mp">{para(r[k])}</p>' for k in ("li_p1", "li_p2") if r.get(k)) + "</div>") if li else ""
     cta = L["cta_a"] if r["cta_variant"] == "A" else L["cta_b"]
     return (f'<details class="lead"><summary class="lead-top"><img class="fav" src="https://www.google.com/s2/favicons?domain={e(r["company_domain"])}&sz=64" alt="" loading="lazy" onerror="this.style.display=\'none\'">'
             f'<div class="lead-id"><div class="lead-name">{e(r["company_name"])}</div><a class="lead-domain" href="https://{e(r["company_domain"])}" target="_blank" rel="noopener">{e(r["company_domain"])}</a></div>'

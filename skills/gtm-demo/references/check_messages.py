@@ -4,7 +4,7 @@ over ~200 characters (SKILL.md Step 7b, deck copy) as a warning."""
 import os
 import re
 from collections import Counter
-from common import contacts, deck_config, has_address, messages, signals
+from common import contacts, deck_config, has_address, is_li, messages, signals
 
 cfg, msgs, errs, warns, hooks = deck_config(), messages(), [], [], []
 INFORMAL = re.compile(r"\b(du|dich|dir|dein\w*|euch|euer\w*)\b", re.I)
@@ -47,13 +47,18 @@ for c in contacts():
     if lang == "de" and reg == "sie" and INFORMAL.search(text): errs.append(f"{who}: informal '{INFORMAL.search(text).group()}' in a Sie draft")
     if lang == "de" and reg == "du" and FORMAL.search(text): errs.append(f"{who}: formal '{FORMAL.search(text).group()}' in a Du draft")
     if (fit := len(m.get("why_they_fit", ""))) > 200: warns.append(f"{who}: why_they_fit {fit} > ~200")
-    li = len(m["li_p1"]) + 2 + len(m["li_p2"])  # the blank line between the paragraphs counts, sanitize caps the joined text
-    if li > 400: errs.append(f"{who}: LinkedIn {li} > 400")
-    li_cta = re.split(r"(?<=[.?])\s+", m["li_p2"].strip())[-1]
-    if not li_cta.endswith("?"): errs.append(f"{who}: LinkedIn CTA is not a question")
-    if CALL_ASK.search(li_cta): errs.append(f"{who}: LinkedIn CTA asks for a call '{CALL_ASK.search(li_cta).group()}'")
-    li_hook = m["li_p1"].split("\n", 1)[-1]
-    hooks.append(("li", li_hook))
+    if is_li(key):
+        li = len(m["li_p1"]) + 2 + len(m["li_p2"])  # the blank line between the paragraphs counts, sanitize caps the joined text
+        if li > 400: errs.append(f"{who}: LinkedIn {li} > 400")
+        li_cta = re.split(r"(?<=[.?])\s+", m["li_p2"].strip())[-1]
+        if not li_cta.endswith("?"): errs.append(f"{who}: LinkedIn CTA is not a question")
+        if CALL_ASK.search(li_cta): errs.append(f"{who}: LinkedIn CTA asks for a call '{CALL_ASK.search(li_cta).group()}'")
+        li_hook = m["li_p1"].split("\n", 1)[-1]
+        hooks.append(("li", li_hook))
+    else:  # no profile: the email is the only draft
+        li, li_hook = 0, None
+        if m.get("li_p1") or m.get("li_p2"): errs.append(f"{who}: LinkedIn draft without a LinkedIn profile")
+        if not has_address(c): errs.append(f"{who}: no LinkedIn profile and no kept address, nothing to send")
     if has_address(c):
         if not all(m.get(k) for k in ("email_subject", "email_p1", "email_p2", "email_p3")): errs.append(f"{who}: email draft missing"); continue
         signoff = cfg["signoff"][lang]
@@ -63,7 +68,7 @@ for c in contacts():
         body = len(hook) + 2 + len(m["email_p2"]) + 2 + len(cta)  # blank lines count: sanitize caps the joined text at 530
         if not 320 <= body <= 450: errs.append(f"{who}: email body {body} not in 320-450")
         if li >= len(m["email_p1"]) + len(m["email_p2"]) + len(m["email_p3"]): errs.append(f"{who}: LinkedIn not shorter than email")
-        if hook.strip() == li_hook.strip(): errs.append(f"{who}: LinkedIn hook copies the email hook")
+        if li_hook and hook.strip() == li_hook.strip(): errs.append(f"{who}: LinkedIn hook copies the email hook")
         if not cta.rstrip().endswith("?"): errs.append(f"{who}: email CTA is not a question")
         if CALL_ASK.search(cta): errs.append(f"{who}: email CTA asks for a call '{CALL_ASK.search(cta).group()}'")
         hooks.append(("email", hook))

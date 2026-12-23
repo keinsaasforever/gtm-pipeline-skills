@@ -38,5 +38,10 @@ def signals():
     return out
 
 
+def is_li(url):
+    """A LinkedIn profile. A contact without one is keyed on the page that names them (imprint, contact page, article)."""
+    return "linkedin.com/in/" in (url or "")
+
+
 def has_address(c):
     return bool((c.get("email") or "").strip()) and c.get("email_status") in KEPT

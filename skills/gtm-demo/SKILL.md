@@ -332,7 +332,8 @@ python3 ~/.claude/skills/gtm-pipeline/_shared/kitt.py --no-find \
    or the company's own team page, free), never from the finder row, which lags. A spare that fails
    it, or can't be checked, is no spare.
 2. **No spare** — the contact keeps its card with the LinkedIn draft only and the `est-warn`
-   "on request" badge (Step 7b). The company stays in the deck; only the address goes.
+   "on request" badge (Step 7b). The company stays in the deck; only the address goes. A contact without a LinkedIn
+   profile can't: with no kept address there is nothing to send, so it leaves the list.
 
 Every kept email must also pass the **domain-identity cross-check** (the engine drops wrong-company
 hits automatically).
@@ -612,7 +613,9 @@ result to `csv/output/`.
      method note must not say every address was checked. `est-warn` ("on request" / "auf Anfrage")
      for every card with no address — Kitt found none, or the one it checked came back unknown,
      invalid or unchecked (Step 5). On an `est-warn` card
-     **drop the email draft and keep only the LinkedIn draft**.
+     **drop the email draft and keep only the LinkedIn draft**. A contact without a LinkedIn profile is the reverse:
+     the email draft only, and a link to the page that names them (`references/README.md`, data contract). A shared
+     mailbox (info@, kontakt@) says "office mailbox" / "Büropostfach" before its verdict.
    - **List bar** carries a **Download-CSV button** (`.dl`) beside the Expand-all toggle; the
      footer carries a **CTA button** (`.cta-btn`, `{{MAIN_URL}}`) linking to **keinsaas's** booking
      page (the deck is a keinsaas pitch to the prospect, never the prospect's own booking link):
@@ -697,7 +700,7 @@ assert card count == contact count; **zero unfilled `{{TOKEN}}` placeholders rem
 every signal card has a live source link + date; every card, signal cards too, has a non-empty
 "why they fit" box; **zero empty fields / placeholders**; zero
 em-dashes; one email + one LinkedIn draft per verified-email card (LinkedIn-only for `est-warn`
-cards) within char caps. **Every address in the deck carries an `est-ok` badge with an
+cards, email-only without a LinkedIn profile) within char caps. **Every address in the deck carries an `est-ok` badge with an
 `email_status` of `valid` or `valid-risky`, or the `est-pub` badge with `published`, in the CSV it was built from**,
 and only a `valid` address's badge may say verified — an address with any other verdict, or a
 badge on a card with no address, is a build bug, not a styling choice. **No third-party tool / data-provider name** appears in the rendered text

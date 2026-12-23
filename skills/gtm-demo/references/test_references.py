@@ -40,7 +40,7 @@ def write_signals(fresh):
 people = [("Joshua", "Lane", "acme-casks.com", "Hi Josh,", "Spirits buyer"), ("Mia", "Stone", "stone-spirits.com", "Hi Mia,", "")]
 
 
-def write_contacts(mia_status="valid"):  # "" = Mia has no address
+def write_contacts(mia_status="valid", mia_url="https://www.linkedin.com/in/mia"):  # "" = Mia has no address
     with open(tmp / "csv/intermediate/contacts_enriched.csv", "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=["company_name", "company_domain", "segment", "full_name", "first_name", "last_name",
                                           "linkedin_profile_url", "email", "email_status", "country"])
@@ -49,7 +49,7 @@ def write_contacts(mia_status="valid"):  # "" = Mia has no address
             kept = first == "Mia" and mia_status
             w.writerow({"company_name": dom.split(".")[0].title(), "company_domain": dom, "segment": "a",
                         "full_name": f"{first} {last}", "first_name": first, "last_name": last,
-                        "linkedin_profile_url": f"https://www.linkedin.com/in/{first.lower()}",
+                        "linkedin_profile_url": mia_url if first == "Mia" else f"https://www.linkedin.com/in/{first.lower()}",
                         "email": "mia@stone-spirits.com" if kept else "", "email_status": mia_status if kept else "",
                         "country": "USA"})
 
@@ -137,6 +137,35 @@ assert ">email addresses<" in page and "checked email addresses" not in page   #
 assert run("qa_deck.py", "deck.html").startswith("PASS")
 (tmp / "bad.html").write_text(page.replace('est est-pub">published on their website', 'est est-ok">verified'))
 assert "badge claims verified for a published address" in run("qa_deck.py", "bad.html")
+
+imprint = "https://stone-spirits.com/impressum"            # no LinkedIn profile: keyed on the page that names her, email draft only
+write_contacts(mia_url=imprint)
+msgs = json.loads((tmp / "csv/intermediate/messages.json").read_text())
+msgs[imprint] = {**msgs.pop("https://www.linkedin.com/in/mia"), "li_p1": "", "li_p2": ""}
+(tmp / "csv/intermediate/messages.json").write_text(json.dumps(msgs))
+assert "LinkedIn" not in run("check_messages.py")
+run("build_output.py")
+run("render_deck.py", "deck.html")
+page = (tmp / "deck.html").read_text()
+assert f'<a href="{imprint}" target="_blank" rel="noopener">Impressum</a>' in page
+assert page.count('<span class="ml">LinkedIn</span>') == 1 and page.count('<span class="ml">Subject</span>') == 1   # Joshua's and hers
+assert run("qa_deck.py", "deck.html").startswith("PASS")
+rows = {r["full_name"]: r for r in csv.DictReader(open(tmp / "csv/output/contacts_enriched.csv", newline="", encoding="utf-8"))}
+mia = rows["Mia Stone"]
+assert (mia["linkedin_url"], mia["source_url"], mia["linkedin_message"]) == ("", imprint, "") and mia["email_message"] and rows["Joshua Lane"]["source_url"] == ""
+msgs[imprint]["li_p1"] = "Hi Mia,\nYour label."
+(tmp / "csv/intermediate/messages.json").write_text(json.dumps(msgs))
+assert "Stone-Spirits: LinkedIn draft without a LinkedIn profile" in run("check_messages.py")
+write_contacts(mia_status="", mia_url=imprint)
+assert "Stone-Spirits: no LinkedIn profile and no kept address" in run("check_messages.py")
+write_messages("Hi Josh,")
+
+rows = json.loads((tmp / "csv/intermediate/deck_data.json").read_text())   # an office mailbox says so; a contact called Clay is no provider
+rows[1].update(email="info@stone-spirits.com", full_name="Mia Clay")
+(tmp / "csv/intermediate/deck_data.json").write_text(json.dumps(rows))
+run("render_deck.py", "deck.html")
+assert ">office mailbox, verified</span>" in (tmp / "deck.html").read_text()
+assert run("qa_deck.py", "deck.html").startswith("PASS")
 
 write_contacts(mia_status="")                              # no card keeps an address: the deck still builds
 run("build_output.py")
