@@ -43,7 +43,7 @@ card carries one, the first stat tile counts "Ansprechpartner" / "named contacts
 **A contact without a LinkedIn profile** (common with owners of small local businesses) has the page that names the
 person in `linkedin_profile_url` (imprint, contact page, article), in both files. The card links that page and ships the
 email draft only: it needs a kept address, and `li_p1` / `li_p2` stay empty. In the output CSV `linkedin_url` is empty and
-`source_url` holds the page. Never copy these scripts into a demo folder for it.
+`source_url` holds the page. Two people named on one page: add `#lastname` to each link, the key must be unique. Never copy these scripts into a demo folder for it.
 Both CTA variants are yes/no questions offering something free (`A` and `B` offer different things); none asks for a call (SKILL.md Step 6).
 
 **`context/deck.json`** — the deck's own copy:
